@@ -1,0 +1,29 @@
+{
+  "name": "timberline-railway",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:connected": "node build.mjs && node routes.test.mjs && node rollingstock.test.mjs && node clearance.mjs && node traffic.test.mjs && node connected.test.mjs",
+    "test:speed": "node build.mjs && node speed.test.mjs && node traffic.test.mjs && node castle-ride.test.mjs && node falls.test.mjs checks/falls-5x passage",
+    "test:sound": "node build.mjs && node sound.test.mjs && node castle-ride.test.mjs",
+    "build": "node build.mjs",
+    "build:web": "node build.mjs --web",
+    "test:web": "npm run build:web && node web.test.mjs",
+    "deploy": "npm run build:web && npx --yes wrangler@4.177.0 deploy",
+    "test": "node build.mjs && node clearance.mjs && node routes.test.mjs && node traffic.test.mjs && node check.mjs && node check.mjs jobs && node check.mjs mobile",
+    "export:buildings": "node export-shops.mjs --all",
+    "export:shops": "node export-shops.mjs",
+    "test:landscapes": "node build.mjs && node clearance.mjs && node routes.test.mjs && node traffic.test.mjs && node regional.test.mjs && node farm.test.mjs && node landscape.test.mjs checks/landscape rides",
+    "test:shops": "node build.mjs && node check.mjs shops",
+    "test:falls": "node build.mjs && node clearance.mjs && node falls.test.mjs",
+    "test:trains": "node build.mjs && node rollingstock.test.mjs && node clearance.mjs && node routes.test.mjs && node traffic.test.mjs && node trains.test.mjs && node castle-ride.test.mjs && node regional.test.mjs",
+    "test:royal": "node build.mjs && node clearance.mjs && node routes.test.mjs && node traffic.test.mjs && node castle-ride.test.mjs && node royal.test.mjs checks/royal mobile"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.10",
+    "playwright-core": "1.55.0"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  }
+}

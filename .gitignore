@@ -1,0 +1,20 @@
+node_modules/
+checks/
+dist/
+.wrangler/
+.env
+.env.*
+.dev.vars*
+*.log
+
+# Local builds, historical exports and design references
+/*.html
+/*.zip
+/Building Library/
+/Building References/
+/Copper Canyon/
+/Shop Models/
+/Sound Sources/
+/Summit Ridge/
+/previews/
+/renders/
