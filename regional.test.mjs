@@ -18,8 +18,8 @@ try {
    const get=id=>document.getElementById(id)
    const expect=(ok,msg)=>{if(!ok)throw Error(msg)}
    tick()
-   expect(get('list').children.length===30,'Place count')
-   for(const [i,name] of [[27,'Platform Level'],[28,'Roadside'],[29,'Snowdrop Platform']]){
+   expect(get('list').children.length===31,'Place count')
+   for(const [i,name] of [[27,'Platform Level'],[28,'Roadside'],[29,'Snowdrop Platform'],[30,'River Bend Bridge']]){
      const t=probe.trains[0],before=t.s
      get('places').click()
      const b=document.querySelector('#list [data-place="'+i+'"]')

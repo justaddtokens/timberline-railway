@@ -44,7 +44,8 @@ const places=[
  ['Castle Hall','Ring the bells',[-70.9,25.58,103.21],[-90,25.92,103],'castle','#873448'],
  ['Platform Level','Travelers at Grand Central',[6.17,7.46,37.37],[8.53,6.38,35.94],'trainIcon','#13686c'],
  ['Roadside','Traffic at West Crossing',[-49.35,7.94,53.35],[-54.43,6.2,50.88],'trainIcon','#ad4824'],
- ['Snowdrop Platform','Mountain village & stairs',[-91,27.61,-73],[-105,22.72,-90.2],'mount','#425e67']
+ ['Snowdrop Platform','Mountain village & stairs',[-91,27.61,-73],[-105,22.72,-90.2],'mount','#425e67'],
+ ['River Bend Bridge','Summit line over Copper Canyon',[69,34.6,-95],[87.65,28.65,-76.37],'mount','#245c73']
 ]
 const paths={castle:'M3 3v4h4V3h3v4h4V3h3v4h4V3v18H3z M10 21v-5a2 2 0 0 1 4 0v5',mount:'M1 20 9 4l5 9 3-6 6 13z M6 10l3 2 2-2',tree:'M12 2 5 11h3l-5 7h18l-5-7h3z M12 18v4',farm:'M7 21l2-9h6l2 9zM12 10l7-7m-7 7 7 7m-7-7L5 3m7 7-7 7',boat:'M2 16h20l-4 5H6z M12 2v11H4z M16 6v7h5z',flower:'M12 21v-7 M12 14C0 12 5 4 9 7c-1-7 7-7 6 0 4-3 9 5-3 7z M12 20l6-3',bridge:'M2 5v15M22 5v15M2 8h20M3 19c0-11 18-11 18 0'}
 paths.shop='M3 10v11h18V10 M2 10l2-7h16l2 7 M2 10q2 5 5 0q2 5 5 0q2 5 5 0q2 5 5 0 M9 21v-6h6v6'
@@ -164,7 +165,8 @@ function scenicStart(i){
  const target={
    1:[0,17,-80],2:[2,51,-151,'summit'],3:[0,-127,-64],7:[0,145,-10],
    4:[1,-157,54],24:[1,-157,54],8:[1,-58,106,'castle'],
-   23:[1,-207,69,'farm'],10:[2,-23,-137,'summit'],13:[0,228,-40,'mine'],25:[0,-162,-46]
+   23:[1,-207,69,'farm'],10:[2,-23,-137,'summit'],13:[0,228,-40,'mine'],25:[0,-162,-46],
+   30:[2,79,-70,'summit']
  }[i]
  if(!target)return
  const [id,x,z,key]=target,t=trains[0],branch=key?byId(key):null
@@ -185,6 +187,10 @@ function place(i,instant=false){
    to.x-=20.12*(sc-1)
  }
  if(index===23)to.sub(target).multiplyScalar(clamp((camera.aspect<1?.802:1.696)/camera.aspect,1,2.28)).add(target)
+ if(index===30&&camera.aspect<1){
+   // Back away along the ravine to keep both ends of the arch in view.
+   to.set(62,42,-96)
+ }
  if((index<26||index===29)&&camera.aspect<1.36&&!places[index][6]&&![1,3,7,10,13,25].includes(index)){
   let sc=clamp(1.23/camera.aspect,1,index===9?2.18:1.64)
   to.sub(target).multiplyScalar(sc).add(target)
@@ -478,7 +484,7 @@ async function launch(){
  await loadLandscape()
  setup();controls()
  const entry=places.findIndex(p=>p[6]&&'#'+p[6]===location.hash)
- const first=({ '#castle':8,'#hall':26,'#windmill':24,'#farm':23,'#forest':25,'#canyon':7,'#summit':2,'#mine':13,'#falls':1,'#town':0,'#mill':3,'#snowdrop':29,'#platform':27,'#crossing':28 })[location.hash]??(entry>=0?entry:2)
+ const first=({ '#castle':8,'#hall':26,'#windmill':24,'#farm':23,'#forest':25,'#canyon':7,'#summit':2,'#mine':13,'#falls':1,'#town':0,'#mill':3,'#snowdrop':29,'#bridge':30,'#platform':27,'#crossing':28 })[location.hash]??(entry>=0?entry:2)
  lighting(entry>=0&&entry!==23&&entry!==24);place(first,true)
  if(location.hash&&location.hash!=='#check'&&location.hash!=='#engines')scenicStart(first)
  if(location.hash==='#engines'){

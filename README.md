@@ -22,6 +22,8 @@ Open **Switches** for a specific region, or press **Play** beside a delivery. If
 
 ## Mountain stops and Gem Mine
 
+Watch the train climb over [River Bend Bridge](https://timberline-railway.x-games.workers.dev/#bridge). To ride across it, choose **Mountains** at Grand Central and leave **Summit Cave** selected. The Canyon line passes underneath beside River Bend station. On the other side of the mountains, the Summit Cave and Lake Bridge tracks rejoin automatically before Snowdrop Inn.
+
 Open **Places** to watch logs being hoisted at [Pine Mill](https://timberline-railway.x-games.workers.dev/#mill), follow the stairs up from [Snowdrop Platform](https://timberline-railway.x-games.workers.dev/#snowdrop), or see the winding wheels and ore carts at [Gem Mine](https://timberline-railway.x-games.workers.dev/#mine). Choosing a view leaves the train on its current route.
 
 Run `npm run test:terrain` to check the track and platform clearances, exercise the machinery, and save close-up views in `checks/terrain/`.

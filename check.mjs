@@ -20,7 +20,7 @@ try{
  const ids=process.argv.slice(2).filter(a=>/^\d+$/.test(a)).map(Number)
  if(process.argv.includes('shops')){
   await page.click('#places')
-  assert.equal(await page.locator('#list button').count(),30)
+  assert.equal(await page.locator('#list button').count(),31)
   await page.click('#dusk')
   assert.equal(await page.getAttribute('#dusk','aria-pressed'),'true')
   await page.click('#places')

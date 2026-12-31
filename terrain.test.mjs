@@ -7,6 +7,11 @@ import {sites} from './src/depot-sites.js'
 const dir='checks/terrain'
 fs.mkdirSync(dir,{recursive:true})
 const views=[
+ ['river-bridge',[101,37.7,-60],[87.65,27.1,-76.37],55],
+ ['river-above',[100,46,-59],[89.43,25.6,-74],48],
+ ['river-low',[95,17.77,-71],[87.5,24.7,-76.7],68],
+ ['river-reverse',[73,31,-91],[87.65,26.4,-76.37],57],
+ ['river-deck',[76,31,-69],[87.5,33,-76.7],58],
  ['gate',[126.8,19.35,114],[118,17,96],55],
  ['sloops',[-8,10,196],[3,6,178],47],
  ['lighthouse',[65,15,211],[50,12,186],51],
@@ -76,5 +81,33 @@ try{
    fs.writeFileSync(dir+'/'+name+'.jpg',Buffer.from(jpg.split(',')[1],'base64'))
    console.log(name)
    assert.deepEqual(errors,[])
+ }
+ if(!ids.length||ids.includes('river-run')){
+   for(const run of ['over','under','portrait']){
+     if(run==='portrait')await page.setViewportSize({width:430,height:844})
+     const jpg=await page.evaluate(run=>{
+       const {trains,lines,forks,place,resetTrain,closest,camera,renderer}=probe
+       const t=trains[0],fork=run==='under'?null:forks.find(f=>f.id==='summit')
+       const track=fork?.track??lines[0],crossing=closest(track,87.65,-76.37)
+       resetTrain(t,crossing-13,fork,fork?.base??lines[0])
+       window.dispatchEvent(new Event('resize'))
+       place(30,true)
+       let image
+       // Advance the simulation until the rear coach passes the far bank.
+       for(let i=0;i<46;i++){
+         frame(window.bridgeClock=(window.bridgeClock??116)+100)
+         if(t.edge!==track)throw Error('Unexpected route at River Bend')
+         if(!image&&t.s>crossing+(fork?3:-2.5)){
+           render(world,camera)
+           image=renderer.domElement.toDataURL('image/jpeg',.948)
+         }
+       }
+       if(!image||t.s<crossing+36)throw Error('Train failed to clear the bridge')
+       return image
+     },run)
+     fs.writeFileSync(dir+'/river-'+run+'.jpg',Buffer.from(jpg.split(',')[1],'base64'))
+     console.log('River Bend train',run)
+     assert.deepEqual(errors,[])
+   }
  }
 }finally{await browser.close()}

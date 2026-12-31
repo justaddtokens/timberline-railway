@@ -1,4 +1,5 @@
 import {stationGround} from './depot-sites.js'
+import {riverBridge} from './river-bridge.js'
 import {pasture} from './farmground.js'
 import {noise,dress} from './surfaces.js'
 import {coat,surfacePart} from './finishes.js'
@@ -202,6 +203,7 @@ export function rails(){
        }
      }
    }
+   if(owner?.id==='summit')riverBridge(owner.track,height)
    for(let i=0;i<count;i+=7){
     let {p,angle}=pts[i],h=p.y-max(-2,height(p.x,p.z))
     local(p.x,p.y,p.z,angle,()=>{
