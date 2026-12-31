@@ -1,7 +1,7 @@
 import {T,V,box,ball,cyl,grid,bake,scene,anim,local,PI,red,teal,gold,cream,ink,sin,cos,min,max,abs,atan2} from './world.js'
 import {crossings,drive,roadLength,gap} from './highways.js'
 import {trains} from './trains.js'
-import {forks} from './routes.js'
+import {forks,departures,switchStand,nextRegion} from './routes.js'
 const asphalt=0x4b5963,carSpeed=10.6
 export const motorcars=[]
 export function roadworks(){
@@ -77,7 +77,66 @@ export function roadworks(){
   }
  })
 }
+export function centralSignal(){
+ // The switch stand sits in the gap between the middle and coast lines.
+ const {x,y,z}=switchStand
+ local(x,y,z,0,()=>{
+   cyl(0,-.34,0,.80,1.1,ink,.72,16)
+   cyl(0,.23,0,.78,.18,gold,.78,16)
+   for(const side of [-1,1]){
+     box(side*.42,.71,0,.24,.89,.83,teal)
+     cyl(side*.59,1.02,0,.32,.24,gold,.32,16,0,PI/2)
+   }
+   cyl(0,1.02,0,.18,1.52,ink,.18,16,0,PI/2)
+   cyl(1.19,.6,0,.19,1.65,ink)
+   cyl(1.19,1.87,0,.53,1.15,ink,.53,16,0,PI/2)
+   cyl(1.19,2.38,0,.48,.22,gold,.22,12)
+ })
+ bake()
+ const lever=new T.Group()
+ lever.name='Grand Central switch lever'
+ cyl(0,.92,0,.135,1.86,gold,.11,12)
+ cyl(0,1.52,0,.19,.22,ink)
+ ball(0,1.93,0,.73,.73,.73,red)
+ cyl(0,1.93,0,.371,.14,cream,.371,20)
+ bake(lever);lever.position.set(x,y+1.02,z);scene.add(lever)
+ const lamp=new T.Mesh(new T.SphereGeometry(.39,16,12),new T.MeshBasicMaterial())
+ lamp.position.set(x+.62,y+1.87,z)
+ scene.add(lamp)
+ // Sample the actual running curve, including both halves of a crossover.
+ const arrows=Array.from({length:9},()=>{
+   const marker=new T.Group()
+   for(const side of [-1,1])box(0,0,side*.35,1.16,.12,.24,0x67ffac,side*.78)
+   bake(marker,false);scene.add(marker)
+   return marker
+ })
+ let previous=''
+ anim.push((time,dt)=>{
+   const t=trains[0]
+   const link=t.branch?.target?t.branch:t.lastBranch?.target?t.lastBranch:null
+   const base=link?.base??t.base
+   const straight=!t.branch&&t.s>=base.junction&&t.s<base.junction+72
+   const target=link?.target.id??(straight?base.id:t.preview??nextRegion(t))
+   const waiting=!link&&!straight&&!t.autoTour&&t.nextLine==null
+   const angle=waiting?0:(departures.indexOf(target)-1)*.39
+   lever.rotation.x+=(angle-lever.rotation.x)*(1-Math.exp(-12*dt))
+   lamp.material.color.set(waiting?0xff3921:0x62ff9b)
+   const key=base.id+'-'+target
+   if(previous!==key){
+     previous=key
+     const route=base.connections[target]
+     const point=s=>route?route.track.pos(s):base.pos(base.junction+s)
+     arrows.forEach((marker,i)=>{
+       const s=4+3.8*i,p=point(s),d=point(s+.5).sub(point(s-.5)).normalize()
+       marker.position.copy(p);marker.position.y+=.18
+       marker.rotation.set(0,atan2(-d.z,d.x),Math.asin(d.y),'YXZ')
+     })
+   }
+   for(const marker of arrows)marker.visible=(!waiting||t.preview!=null)&&t.cars.every(c=>c.position.distanceToSquared(marker.position)>14)
+ })
+}
 export function signals(){
+ centralSignal()
  for(const f of forks){
    const p=f.base.pos(f.from),d=f.base.pos(f.from+1).sub(p).normalize()
    const sign=f.id==='castle'||f.id==='summit'?-1:1

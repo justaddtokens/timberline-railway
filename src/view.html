@@ -117,6 +117,20 @@ body.riding #tips{display:none}
 .pin{position:fixed;top:0;left:0;padding:3px 10px 3px 3px;font-size:12px;border-radius:28px;box-shadow:var(--shadow);background:#fffaf1;gap:6px}
 .pin i{font:900 22px/33px system-ui;width:33px;border-radius:100%;background:#ffc449}
 .pin:after{content:"";position:absolute;top:99%;border:6px solid transparent;border-top-color:#fffaf1}
+#centralPin{padding:4px 13px 4px 4px;font-size:14px}
+#centralPin svg{width:35px;height:35px;background:#ffc449;padding:7px;border-radius:50%}
+#centralPin:before{content:"";position:absolute;top:100%;width:52px;height:43px}
+#stationChoice{position:fixed;top:max(var(--gap),env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(346px,94vw);padding:13px 14px 7px;background:var(--cream);box-shadow:var(--shadow);border-radius:21px;text-align:center}
+#stationChoice small{display:block;color:#a83c22;letter-spacing:1.55px;text-transform:uppercase;font-size:10px;font-weight:850}
+#stationChoice b{display:block;font-size:17px;margin:2px 0 10px}
+#stationClose{position:absolute;right:9px;top:8px;font-size:19px;width:30px;height:30px;border-radius:50%;background:#efe9dc}
+#stationTracks{display:grid;grid-template-columns:repeat(3,1fr);gap:3px 6px}
+#stationTracks button{border-radius:12px;flex-direction:column;gap:0;font-size:14px;min-height:54px;background:#e2efeb;color:#104f4d;padding:5px 1px}
+#stationTracks button span{font:700 21px/22px system-ui}
+#stationTracks button[data-track="auto"]{grid-column:1/-1;background:transparent;color:#335865;min-height:32px;font-size:13px}
+#stationTracks button:is(:hover,:focus-visible){background:#117c73;color:white}
+@media(max-width:1220px){#stationChoice{top:calc(55px + max(var(--gap),env(safe-area-inset-top)))}}
+@media(max-height:510px){#stationChoice{padding:8px 11px 4px}#stationChoice small{display:none}#stationChoice b{font-size:14px;margin:0 0 6px}#stationTracks button{min-height:40px;flex-direction:row;gap:5px;font-size:13px}}
 #goal{position:fixed;top:max(var(--gap),env(safe-area-inset-top));left:50%;transform:translateX(-50%);padding:13px 21px;font-size:15px;background:var(--cream);box-shadow:var(--shadow);text-align:center;border-radius:22px;max-width:340px;min-width:295px}
 #goalTitle{display:block;margin-inline:9px 22px;line-height:1.3}
 #goalCancel{position:absolute;top:6px;right:6px;font-size:20px;border-radius:50%;height:25px;width:25px}
@@ -155,7 +169,12 @@ body.riding #tips{display:none}
 <button id="sound" aria-label="Sound effects" aria-pressed="true" aria-keyshortcuts="V" title="Mute sound effects (V)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M16 8.5q3 3.5 0 7M19 5q6 7 0 14"/><path class="silent" d="m16 9 6 6m0-6-6 6"/></svg></button>
 <button id="help" aria-label="Controls">?</button>
 </header>
-<div id="pins"></div>
+<div id="pins"><button class="pin" id="centralPin" hidden aria-controls="stationChoice" aria-label="Grand Central track switch"><svg viewBox="0 0 24 24"><path d="M12 21V3m0 13L3 7m0 5V7h5m4 9 9-9m0 5V7h-5M9 6l3-3 3 3"/></svg>Switch</button></div>
+<section id="stationChoice" aria-label="Grand Central switch" hidden>
+ <button id="stationClose" aria-label="Close station switch">×</button>
+ <small>Grand Central</small><b>Choose your track</b>
+ <div id="stationTracks"></div>
+</section>
 <div id="goal" hidden><button id="goalCancel" aria-label="Leave job">×</button><b id="goalTitle"></b><small id="detail"></small><div id="answers"></div></div>
 <div id="tips"><kbd>W A S D</kbd> Fly &nbsp; <kbd>Q E</kbd> Height<br>Drag to look &nbsp; · &nbsp; Scroll to fly</div>
 <div id="touch"><div id="stick"><div id="thumb"></div></div><div id="lift"><button aria-label="Ascend" id="up"><svg viewBox="0 0 24 24"><path d="m5 14 7-7 7 7"/></svg></button><button aria-label="Descend" id="down"><svg viewBox="0 0 24 24"><path d="m5 10 7 7 7-7"/></svg></button></div></div>
@@ -180,7 +199,8 @@ body.riding #tips{display:none}
 <div id="effectsControl"><label for="effectsVolume">Sound effects</label><output for="effectsVolume"></output><input id="effectsVolume" type="range" min="0" max="100"></div>
 <p><strong>Curious World</strong> plays after your first tap or key press. Tap the music notes or press <strong>N</strong> to toggle the music. Use the speaker or <strong>V</strong> for sound effects. On a train, tap the gold horn or press <strong>F</strong> to blow the steam whistle.</p>
 <p><strong>Ride speed</strong> shows the current speed. Tap the gold 1× button to cycle up to 5× and back to 1×. Hold Shift and press 1–5 to pick a speed directly.</p>
-<p><strong>Switches</strong> lets you choose where your train goes next from Grand Central. Auto tour cycles through Mountains, Coast and Canyon. For the highest peak, choose Mountains and keep Summit Cave selected.</p>
+<p><strong>Grand Central</strong> waits for your choice. Take the left track for Mountains, the middle for Canyon or the right for Coast. In free flight, tap the yellow switch over the junction. Auto tour keeps the train moving through all three regions.</p>
+<p><strong>Switches</strong> lets you set your next departure ahead of time. For the highest peak, choose Mountains and keep Summit Cave selected.</p>
 <p><strong>Play</strong> routes your train from its current location to a job. It stops to load and unload automatically. You can also change tracks by tapping a yellow switch beside the rails.</p>
 <p><strong>Fly</strong> with W A S D or the touch stick. Drag the scenery to look around. Hold Shift for faster flight. Arrow keys turn the camera.</p>
 <p><strong>Go higher or lower</strong> with E and Q or the up and down buttons. Scroll or pinch to move where you’re looking.</p>

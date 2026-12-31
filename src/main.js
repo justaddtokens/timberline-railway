@@ -276,7 +276,11 @@ function follow(){
    camera.position.copy(behind);camera.position.y+=10.6-4.17*hall
    camera.position.y=max(camera.position.y,height(behind.x,behind.z)+4.9)
    camera.position.x+=(front.z-behind.z)*.115*(1-hall);camera.position.z-=(front.x-behind.x)*.115*(1-hall)
-   ;[yaw,pitch]=look(front.sub(camera.position).add(V(0,1.95,0)))
+   // Pull away from the clock tower as the chase camera passes the inner platform.
+   const platform=smooth(-49,-25,behind.x)*smooth(40,24,behind.x)*smooth(45,39,behind.z)*smooth(32,37,behind.z)
+   camera.position.z+=6.2*platform
+   camera.position.y+=2.8*platform
+   ;[yaw,pitch]=look(front.sub(camera.position).add(V(0,1.95,1.8*platform)))
  }
  const glance=t.base.id===0&&!t.branch&&cab?Math.exp(-(((t.s-t.base.falls+3.5)/12.8)**2)):0
  const dairy=t.branch?.id==='farm'?Math.exp(-(((t.s-t.branch.pickup.s-3)/16)**2)):0

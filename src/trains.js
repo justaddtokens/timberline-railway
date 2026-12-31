@@ -3,7 +3,7 @@ import {churn} from './dairy.js'
 import {coat} from './finishes.js'
 import {T,V,box,cyl,ball,scene,bake,anim,PI,atan2,cos,sin,wood,gold,red,teal,smooth,dusk} from './world.js'
 import {noise} from './surfaces.js'
-import {lines,forks,advance,resetTrain,trainPoint} from './routes.js'
+import {lines,forks,advance,resetTrain,trainPoint,needsDeparture} from './routes.js'
 function loadModel(id){
  const group=new T.Group()
  group.name=id+' shipment'
@@ -97,7 +97,7 @@ export function runTrains(){
   // The undercarriage positions, cargo and route belong to one train.
   // Changing the paint and locomotive model never moves a vehicle.
   const cruiseSpeed=12
-  const train={id:0,base:lines[0],cars,count:0,cruiseSpeed,speed:cruiseSpeed,
+  const train={id:0,base:lines[0],cars,count:0,cruiseSpeed,speed:cruiseSpeed,autoTour:false,
     setStyle(i){
       this.style=(i+styles.length)%styles.length
       for(const [n,style] of styles.entries())for(const [j,part] of style.cars.entries()){
@@ -138,7 +138,8 @@ export function runTrains(){
     cars[j].rotation.set(0,atan2(-d.z,d.x),Math.asin(d.y),'YXZ')
    }
    stack.set(fleet[i].stack,4.65,0).applyQuaternion(cars[0].quaternion).add(cars[0].position)
-   const wind=train.wait>0||train.paused?1.24:Math.min(train.speed,24)*(train.scenic>0?.39:.84)
+   const stopped=train.wait>0||train.paused||(needsDeparture(train)&&delta===0)
+   const wind=stopped?1.24:Math.min(train.speed,24)*(train.scenic>0?.39:.84)
    for(let j=0;j<smoke.children.length;j++){
      const puff=smoke.children[j],a=(j/smoke.children.length+t*.77)%1
      trail.set(-a*wind*(.67+.33*a),0,.67*cos(2.11*j)*a).applyQuaternion(cars[0].quaternion)

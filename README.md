@@ -16,7 +16,7 @@ The repository contains the source, original game assets and tests. References b
 
 ## One train, three regions
 
-Select **Ride train** to leave Grand Central. The first departure takes the mountain line. Leave **Summit Cave** selected to climb to the skiers. The train then follows the Coast and Canyon routes before returning to the mountains. With the default switches, one tour completes all six jobs.
+Select **Ride train** at Grand Central. The train waits before the junction until you choose **Mountains** (left), **Canyon** (middle), or **Coast** (right). In free flight, tap the yellow **Switch** above the lever to set the departure from outside the train. The green arrows show the selected rails. Choose **Auto tour** for a continuous ride through all three regions and all six jobs.
 
 Open **Switches** for a specific region, or press **Play** beside a delivery. If the train has passed the turn, it continues to Grand Central and takes the right line on its next pass. **Auto tour** restores all six pickup routes. Opening the switch panel pauses travel while you decide.
 

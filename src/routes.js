@@ -99,6 +99,9 @@ fork('summit',2,[43,-37],[-123,-73],['Lake Bridge','Summit Cave'],[
 // for the visible rails, the engine and the coaches behind it.
 export const regions=['Canyon','Coast','Mountains']
 const tour=[2,0,1],centre=lines[0],entry=11,mid=29,exit=47
+// Left to right for a driver leaving the station.
+export const departures=[2,0,1]
+export const switchStand=centre.pos(centre.station+mid).add(V(0,0,3))
 const crossovers=[]
 function crossover(a,b,start,end){
  if(a===b)return {len:end-start,pos:s=>a.pos(a.station+start+s)}
@@ -126,6 +129,14 @@ for(const base of lines){
 }
 export function nextRegion(t){
  return t.nextLine??tour[(t.branch?.target??t.base).id]
+}
+export function approachingCentral(t){
+ if(t.branch)return false
+ const remaining=(t.base.junction-t.s+t.base.len)%t.base.len
+ return remaining>0&&remaining<62
+}
+export function needsDeparture(t){
+ return t.autoTour===false&&t.nextLine==null&&!t.cargo&&approachingCentral(t)
 }
 function turning(t,s){
  if(t.s<t.base.junction&&s>=t.base.junction)return t.base.connections[nextRegion(t)]
@@ -185,7 +196,14 @@ function advanceStep(t,dt){
  if(!t.branch&&t.base.id===1)speed*=.6+.4*clamp((abs(t.s-millPass)-19)/14)
  if(t.scenic>0){speed*=.27+.73*clamp(1-t.scenic);t.scenic-=dt}
  if(waiting)speed*=clamp((waiting.s+7-t.s)/12,.27,1)
- const end=t.s+dt*speed
+ // Keep the locomotive clear of the points until the driver sets them.
+ // Milk unloads four units before the points, ahead of this stop line.
+ let end=t.s+dt*speed
+ if(needsDeparture(t)&&t.s<t.base.junction){
+   const room=t.base.junction-3.8-t.s
+   if(room<=0)return
+   end=t.s+min(room,dt*speed*clamp(room/12,.23,1))
+ }
  const f=!t.branch&&turning(t,end)
  if(!t.branch&&t.s<t.base.junction&&end>=t.base.junction)t.nextLine=null
  if(f){t.s=end-f.from;t.edge=f.track;t.branch=f;return}

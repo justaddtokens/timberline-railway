@@ -40,7 +40,9 @@ try{
    }
    tick()
    $('ride').click();tick()
-   check($('goalTitle').textContent.includes('Mountains'),'mountains default')
+   check(!$('stationChoice').hidden,'departure choice')
+   for(let n=0;n<60;n++)tick()
+   check(train.s<train.base.junction&&train.velocity===0,'wait before points')
  })
  const shot=async(name,overhead=false)=>{
    await page.evaluate(overhead=>{
@@ -64,6 +66,7 @@ try{
  await shot('mobile')
  await page.setViewportSize({width:1366,height:768})
  await page.click('#switchboard .close')
+ await page.click('#stationTracks [data-track="auto"]')
  await page.evaluate(()=>until(()=>train.branch?.target&&train.s>30))
  await page.keyboard.press('h')
  await shot('junction',true)

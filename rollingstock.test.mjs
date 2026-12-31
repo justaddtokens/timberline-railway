@@ -14,6 +14,7 @@ const near=(a,b)=>assert(Math.abs(a-b)<.000001,[a,b].join(' vs '))
 tick()
 assert.equal(trains.length,1)
 const t=trains[0]
+t.autoTour=true
 t.paused=false
 for(let style=0;style<3;style++){
  resetTrain(t,t.base.station-14)

@@ -4,8 +4,9 @@ import {terrain,rails,height} from './src/land.js'
 import {town} from './src/town.js'
 import {regions,cable} from './src/regions.js'
 import {water} from './src/water.js'
+import {centralSignal} from './src/traffic.js'
 import assert from 'node:assert/strict'
-terrain(); rails();water();town();regions()
+terrain(); rails();water();town();regions();centralSignal()
 // Sample the complete moving cabin footprint, including the roof overhang.
 let airGap=Infinity
 for(let j=0;j<=240;j++){

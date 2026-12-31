@@ -1,10 +1,10 @@
-import {abs} from './world.js'
-import {forks,byId,regions,nextRegion} from './routes.js'
+import {abs,clamp} from './world.js'
+import {forks,byId,regions,nextRegion,departures,switchStand,approachingCentral,needsDeparture} from './routes.js'
 import {trains} from './trains.js'
 import {throwSwitch} from './sound.js'
 const $=id=>document.getElementById(id)
 const symbols={castle:'🏰',summit:'⛰️',mill:'🪵',mine:'💎',farm:'🥛',orchard:'🍎'}
-const departures=[2,1,0]
+let editingStation=false
 let task=null,visit=null,stage='',last='',multiplier=1,activeRide=-1
 let guideRide
 const completed=new Set()
@@ -52,15 +52,18 @@ export function startVisit(name,line,stop,fork=null,choice=0){
  t.nextLine=ahead(t,line,edge,stop)?null:line.id
  guideRide(0)
 }
-function bookRegion(id){
+function bookRegion(id,board=true){
  cancelJob()
  const t=trains[0]
+ editingStation=false
+ t.autoTour=id==null
  t.nextLine=id
  if(id==null)for(const f of forks)choose(f,f.job[3])
  if(id===2)choose(byId('summit'),1)
  throwSwitch()
  $('switchboard').close()
- guideRide(0)
+ if(board)guideRide(0)
+ else t.paused=false
 }
 function selectTrack(f,i){
  const t=trains[0]
@@ -81,11 +84,13 @@ export function startJob(f){
 }
 function updatePanel(){
  const t=trains[0]
- $('routeStatus').textContent='Grand Central → '+regions[nextRegion(t)]+(t.nextLine==null?' · Auto tour':' · Next departure')
- for(const b of $('departures').children)b.setAttribute('aria-pressed',String(b.dataset.region===String(t.nextLine??'auto')))
+ const selected=t.nextLine??(t.autoTour?'auto':null)
+ $('routeStatus').textContent=selected==null?'Grand Central · Choose at the station':'Grand Central → '+regions[nextRegion(t)]+(selected==='auto'?' · Auto tour':' · Next departure')
+ for(const b of $('departures').children)b.setAttribute('aria-pressed',String(b.dataset.region===String(selected)))
  $('progress').textContent=completed.size+' / '+forks.length+' complete'
 }
 export function rideChanged(id){
+ editingStation=false
  if(activeRide!==id)multiplier=1
  activeRide=id
  setRideSpeed(multiplier)
@@ -112,8 +117,20 @@ export function dispatchSetup(board){
  for(const id of [...departures,null]){
    const b=button($('departures'),regions[id]??'Auto tour',()=>bookRegion(id))
    b.dataset.region=id??'auto'
+   const choice=button($('stationTracks'),regions[id]??'Auto tour',()=>bookRegion(id,activeRide>=0))
+   choice.dataset.track=id??'auto'
+   if(id!=null){
+     const arrow=document.createElement('span')
+     arrow.textContent=['↖','↑','↗'][departures.indexOf(id)]
+     arrow.setAttribute('aria-hidden','true')
+     choice.prepend(arrow)
+     choice.onpointerenter=choice.onfocus=()=>{trains[0].preview=id}
+     choice.onpointerleave=choice.onblur=()=>{trains[0].preview=null}
+   }
  }
- $('routing').onclick=()=>{updatePanel();$('switchboard').showModal();$('switchboard').scrollTop=0}
+ $('centralPin').onclick=()=>{editingStation=!editingStation}
+ $('stationClose').onclick=()=>{editingStation=false}
+ $('routing').onclick=()=>{editingStation=false;updatePanel();$('switchboard').showModal();$('switchboard').scrollTop=0}
  $('speed').onclick=()=>setRideSpeed(multiplier%5+1)
  $('goalCancel').onclick=()=>{cancelJob();last=''}
 }
@@ -121,6 +138,20 @@ export function dispatchFrame(camera,ride,free,index,travel){
  camera.updateMatrixWorld()
  const width=innerWidth,height=innerHeight
  const occupied=[]
+ const t=trains[0],pin=$('centralPin')
+ const stand=switchStand.clone()
+ stand.y+=3.55
+ const stationView=!free&&index===0
+ const near=stationView||stand.distanceTo(camera.position)<110
+ stand.project(camera)
+ const px=clamp((1+stand.x)*width/2,61,width-61),py=(1-stand.y)*height/2
+ pin.hidden=ride>=0||travel||!near||stand.z<0||stand.z>1||(!stationView&&abs(stand.x)>1)||py<117||py>height-72
+ if(pin.hidden)editingStation=false
+ else{
+   pin.style.transform='translate(-50%,-100%) translate('+Math.round(px)+'px,'+Math.round(py)+'px)'
+   occupied.push({x:px,y:py})
+   pin.setAttribute('aria-expanded',String(editingStation))
+ }
  const pins=forks.map(f=>({f,d:f.anchor.distanceTo(camera.position)})).sort((a,b)=>a.d-b.d)
  for(let {f,d} of pins){
   const p=f.anchor.clone().project(camera),x=(p.x+1)*.5*width,y=(1-p.y)*.5*height
@@ -132,7 +163,6 @@ export function dispatchFrame(camera,ride,free,index,travel){
   }
  }
  $('speed').hidden=ride<0
- const t=trains[0]
  if(stage==='done'&&t.arrival==='load')cancelJob()
  if(visit&&t.edge===visit.edge&&t.nextLine==null&&t.s>=visit.stop)cancelJob()
  if(t.arrival==='unload'){
@@ -140,8 +170,12 @@ export function dispatchFrame(camera,ride,free,index,travel){
    t.delivered.play.textContent='✓ Play'
    if(t.delivered===task)stage='done'
  }
- let text='',details='',choices=null,action='',active=-1,central=false
- if(ride>=0){
+ const picking=editingStation||(ride>=0&&needsDeparture(t)&&t.wait<=0)
+ $('stationChoice').hidden=!picking
+ $('stationClose').hidden=!editingStation
+ if(!picking)t.preview=null
+ let text='',details='',choices=null,action='',active=-1
+ if(ride>=0&&!picking){
   if(visit){
     text='On the way to '+visit.name
     details=t.cargo?'First stop · '+t.cargo.job[2]:t.nextLine==null?'Follow the line':'Via Grand Central → '+regions[t.nextLine]
@@ -161,10 +195,9 @@ export function dispatchFrame(camera,ride,free,index,travel){
     text=symbols[task.id]+' '+text
   }else{
    const upcoming=!t.branch&&t.base.forks.find(f=>f.from-t.s>0&&f.from-t.s<97)
-   const distance=(t.base.junction-t.s+t.base.len)%t.base.len
-   if(!t.branch&&distance>0&&distance<67&&!t.cargo){
-     central=true;active=nextRegion(t)
-     text='Grand Central → '+regions[active]
+   if(approachingCentral(t)&&!t.cargo&&t.wait<=0){
+     text='Grand Central → '+regions[nextRegion(t)]
+     details=t.nextLine==null?'Auto tour':'Track set'
    }else if(upcoming){
     text='Set the next switch';choices=upcoming;active=upcoming.choice
     if(t.cargo)details=t.cargo.job[0]+' → '+t.cargo.job[2]
@@ -174,17 +207,13 @@ export function dispatchFrame(camera,ride,free,index,travel){
    else if(t.nextLine!=null){text='Grand Central → '+regions[t.nextLine];details='At the next departure'}
   }
  }
- const key=JSON.stringify([text,details,choices?.id,action,active,!!task,!!visit,central])
+ const key=JSON.stringify([text,details,choices?.id,action,active,!!task,!!visit])
  if(key===last)return
  last=key
  $('goal').hidden=!text
  $('goalTitle').textContent=text;$('detail').textContent=details
  $('goalCancel').hidden=!task&&!visit
  const a=$('answers');a.replaceChildren()
- if(central)for(const id of departures){
-   const b=button(a,regions[id],()=>bookRegion(id))
-   b.setAttribute('aria-pressed',String(active===id))
- }
  if(choices)choices.names.forEach((n,i)=>{
    const b=button(a,n,()=>choose(choices,i));b.setAttribute('aria-pressed',String(active===i))
  })

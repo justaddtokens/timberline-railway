@@ -6,6 +6,7 @@ import assert from 'node:assert/strict'
 runTrains();roadworks()
 assert.equal(trains.length,1)
 trains[0].paused=false
+trains[0].autoTour=true
 let minDistance=100,notes
 for(let j=0;j<16000;j++){
  if(j%400===0)for(const f of forks)f.choice=1-f.choice
