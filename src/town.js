@@ -1,19 +1,14 @@
-import {T,V,scene,box,cyl,ball,lump,beam,bake,local,arch,hip,panel,gable,sign,rnd,range,pick,personColors,wood,red,gold,ink,cream,teal,PI,sin,cos,TAU,abs,hypot} from './world.js'
+import {T,V,scene,box,cyl,ball,lump,beam,bake,local,arch,hip,panel,gable,sign,rnd,range,pick,wood,red,gold,ink,cream,teal,PI,sin,cos,TAU,abs,hypot} from './world.js'
+import {pedestrian} from './people.js'
 import {district} from './buildings.js'
 import {bakery,market} from './shops.js'
 import {coat,halo,banner,drum,pitched} from './finishes.js'
 import {windowBay,lantern} from './shops.js'
 const stone=0xffdfaa, brick=0xc25638,glass=0x29617a,roof=0x236071
-export function traveler(x,y,z,dir=0){
- local(x,y,z,dir,()=>{
-   let c=pick(personColors)
-   cyl(0,.55,0,.34,.87,c,.235)
-   ball(0,1.17,0,.55,.58,.56,pick([0xf6c484,0xd9965c,0x9e5d41]))
-   cyl(0,1.37,0,.31,.15,ink,.24)
-   cyl(0,1.32,.07,.34,.05,ink)
-   for(let a of [-1,1])ball(a*.105,1.17,.26,.05,.07,.05,ink)
-   box(.44,.3,.1,.4,.54,.31,wood)
- })
+export function traveler(x,y,z,dir=0,role='traveler'){
+ // Keep the two outfit draws independent of the surrounding scenery.
+ const variant=Math.floor(rnd()*70),turn=dir+(rnd()-.5)*.175
+ pedestrian(x,y,z,turn,variant,role)
 }
 function clock(x,y,z,r){
  for(let side=0;side<4;side++)local(x,y,z,side*PI/2,()=>{
@@ -141,7 +136,19 @@ function station(){
   box(center,5.19,z,len,.55,2.18,0xc69e80)
   box(center,5.47,z,len,.094,1.99,0xf0d6b4)
   box(center,5.53,z+.91,len,.048,.16,0xffbe44)
-  for(let i=0;i<(z===35.8?25:13);i++)traveler(range(-39,end-4),5.54,z,range(-1.1,1.1))
+  // Leave the clock tower, entrances and canopy columns clear. Put small
+  // groups in the window bays, with room for an outstretched arm or case.
+  const bays=[-41,-38,-33.5,-32,-30.65,-27,-24.5,-21.1,-19.6,-18.4,-15.3,-14.1,-11.8,-8.4,
+    7.69,8.91,11.73,14.5,15.82,18.51,20.16,25,30.7,32,38.8]
+  const main=z===35.8,count=main?bays.length:13
+  for(let i=0;i<count;i++){
+    const jitter=range(-.41,.41)
+    let x=main?bays[i]+jitter*.17:-39+(end+35)*(i+.5)/count+jitter
+    if(!main)for(const post of [22,29,36])if(abs(abs(x)-post)<.93)x=Math.sign(x)*(post+(abs(x)<post?-.94:.94))
+    const facing=main?(bays[i+1]-bays[i]<1.6?.51:bays[i]-bays[i-1]<1.6?-.51:0):z===54||island&&i%2?PI:0
+    const offset=main?abs(x)>21.3&&abs(x)<28.5?.39:.18+jitter*.16:jitter*.62
+    traveler(x,5.524,z+offset,facing+range(-.37,.37),i%11===3?'rail':'traveler')
+  }
   for(let k of [-1,1])for(let i=0;i<3;i++){
    if(island&&k===1)continue
    let x=k*(22+i*7)
@@ -210,7 +217,14 @@ export function town(){
  cyl(0,6.83,10,.7,2.7,stone,.44)
  cyl(0,8.42,10,.45,.9,cream,2.2,18)
  ball(0,9.32,10,1.2,1.62,1.2,0x8be5e3)
- for(let i=0;i<57;i++)traveler(range(-46,46),5.1,pick([-12,6,18])+range(-1,1),range(0,TAU))
+ for(let i=0;i<57;i++){
+   const x=(i%19-9)*4.92+range(-.84,.84)
+   const street=[-12,6,18][Math.floor(i/19)]
+   const z=street+pick([-1,1])*range(.24,1.19)
+   const turn=range(0,TAU)
+   if(street===-12&&abs(x)<7||street===6&&abs(x)<5){rnd();rnd();continue}
+   traveler(x,5.066,z,turn)
+ }
  for(let s of [-1,1])for(let i=0;i<10;i++){
    let x=s*(5+i*4.7)
    cyl(x,6.68,57,.12,3.36,ink);coat('light',x,8.47,57,.48,.75,.48,0xffe39e)

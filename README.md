@@ -20,6 +20,12 @@ Select **Ride train** at Grand Central. The train waits before the junction unti
 
 Open **Switches** for a specific region, or press **Play** beside a delivery. If the train has passed the turn, it continues to Grand Central and takes the right line on its next pass. **Auto tour** restores all six pickup routes. Opening the switch panel pauses travel while you decide.
 
+## People and road traffic
+
+Open **Places** and choose [Platform Level](https://timberline-railway.x-games.workers.dev/#platform) to meet the travelers at Grand Central. From [Roadside](https://timberline-railway.x-games.workers.dev/#crossing), watch the eight vintage vehicles cross the railway. Press **L** to see their lights at dusk. Both views leave the train and its current delivery in place.
+
+Run `npm run test:details` to capture the people, coaches and road vehicles in `checks/details/`. Run `node traffic.test.mjs` to check vehicle clearance, wheel motion, steering and lights.
+
 ## Background music and sound effects
 
 **Curious World** starts with your first tap or key press. Use **N** or the music notes to toggle the soundtrack independently of the speaker. Your choice is saved in the browser. The track keeps playing across stops, cameras and engine styles. It fades to silence while the tab is hidden.

@@ -1,3 +1,4 @@
+import {seated} from './people.js'
 import {rollingStock,fleet} from './rollingstock.js'
 import {churn} from './dairy.js'
 import {coat} from './finishes.js'
@@ -41,11 +42,9 @@ function loadModel(id){
      box(0,2.163,k*.117,4.56,.714,.11,0x693523)
      for(let j=-1;j<=1;j++){
        const x=j*1.516,z=k*.623
-       cyl(x,2.37,z,.236,.69,j===0?gold:teal,.304,12)
-       ball(x,2.942,z,.542,.563,.532,j===0?0xbd7f4c:0xffc581)
-       cyl(x,3.152,z,.313,.191,red,.271,14)
-       for(const s of [-1,1])box(x+.097*s,2.98,z+k*.253,.045,.052,.02,0x302631)
+       seated(x,2.022,z,k===1?0:PI,j+1+(k===1?3:0),id==='summit'?'ski':'castle',1.09)
      }
+     for(const height of [2.113,2.416])box(0,height,k*1.076,4.677,.068,.058,gold)
      for(const x of [-2.325,0,2.325])cyl(x,2.863,k*1.078,.046,1.561,gold)
    }
    for(let j=-5;j<=5;j++)box(j*.446,3.644,0,.45,.143,2.467,j%2?0xffe6ab:color)

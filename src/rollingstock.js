@@ -1,4 +1,5 @@
-import {T,V,box,cyl,ball,beam,batch,finish,bake,PI,TAU,cos,sin,dusk} from './world.js'
+import {seated} from './people.js'
+import {T,V,box,cyl,ball,beam,batch,finish,assemble as rigidPart,PI,TAU,cos,sin,dusk} from './world.js'
 import {texture} from './surfaces.js'
 import {coat} from './finishes.js'
 
@@ -44,43 +45,7 @@ plated.onBeforeCompile=shader=>{
  `)
 }
 const glass=finish(new T.BoxGeometry(),new T.MeshPhongMaterial({color:0x82bccd,transparent:true,opacity:.27,depthWrite:false,shininess:64,specular:0xc6edff}))
-// Weld each rigid part into one draw, retaining separate glass, paint decals
-// and lit materials. Wheels share a single copy of their geometry per type.
-function assemble(parent,name){
- const part=new T.Group()
- part.name=name
- bake(part,false)
- const verts=[],normals=[],colors=[],indices=[]
- const m=new T.Matrix4(),normal=new T.Matrix3(),v=V()
- for(const item of [...part.children]){
-   if(!item.material.isMeshLambertMaterial||item.material.map||item.material.name)continue
-   const {position,normal:n}=item.geometry.attributes
-   for(let j=0;j<item.count;j++){
-     item.getMatrixAt(j,m);normal.getNormalMatrix(m)
-     const offset=verts.length/3
-     const col=item.instanceColor
-     for(let i=0;i<position.count;i++){
-       v.fromBufferAttribute(position,i).applyMatrix4(m);verts.push(v.x,v.y,v.z)
-       v.fromBufferAttribute(n,i).applyNormalMatrix(normal);normals.push(v.x,v.y,v.z)
-       colors.push(col.getX(j),col.getY(j),col.getZ(j))
-     }
-     const index=item.geometry.index
-     for(let i=0;i<(index?.count??position.count);i++)indices.push(offset+(index?index.getX(i):i))
-   }
-   part.remove(item);item.dispose()
- }
- if(verts.length){
-   const g=new T.BufferGeometry()
-   g.setAttribute('position',new T.Float32BufferAttribute(verts,3))
-   g.setAttribute('normal',new T.Float32BufferAttribute(normals,3))
-   g.setAttribute('color',new T.Float32BufferAttribute(colors,3))
-   g.setIndex(indices)
-   const m=new T.Mesh(g,plated)
-   m.receiveShadow=true;part.add(m)
- }
- if(parent)parent.add(part)
- return part
-}
+const assemble=(parent,name)=>rigidPart(parent,name,plated)
 
 const emblems=new Map()
 function emblem(spec,number,x,y,z,w,h,ry){
@@ -148,43 +113,6 @@ function underframe(engine,color,tail){
  }
 }
 
-function crew(x,y,z,s,driver,variant){
- const face=[0xf4b487,0xa1613d,0xf5c895,0xc9885e][variant%4],shirt=driver?0x224875:[red,0x374e6c,0xc3822b,0x416957][variant%4]
- cyl(x,y+.203,z,.214,.412,shirt,.234,10)
- ball(x,y+.55,z,.365,.408,.359,face)
- cyl(x,y+.656,z,.199,.098,driver?0x132b49:leather,.18,12)
- if(driver){
-   rim(x,y+.734,z,.21,.113,0x20477d,12)
-   rim(x,y+.674,z,.207,.022,brass)
-   rim(x,y+.311,z,.243,.055,red)
-   for(const k of pair){
-     box(x+.221,y+.186,z+.138*k,.045,.231,.036,0x83a1b7)
-     ball(x+.058,y+.548,z+.17*k,.071,.065,.051,black)
-   }
-   box(x+.12,y+.626,z,.264,.031,.318,black)
-   box(x+.173,y+.539,z+s*.073,.054,.063,.071,face)
-   for(const k of pair){
-     beam(V(x+.04,y+.31,z+.19*k),V(x+.244,y+.15,z+.226*k),.117,.139,shirt)
-     ball(x+.286,y+.124,z+.218*k,.149,.128,.134,face)
-   }
- }else{
-   rim(x,y+.361,z,.232,.052,[ivory,red,leather,brass][variant])
-   for(const k of pair){
-     box(x+.072*k,y+.556,z+s*.168,.034,.041,.018,black)
-     beam(V(x+.192*k,y+.331,z),V(x+.233*k,y+.105,z+.191*s),.116,.114,shirt)
-     ball(x+.221*k,y+.089,z+.211*s,.124,.108,.115,face)
-   }
-   ball(x,y+.521,z+.173*s,.076,.063,.063,face)
-   if(variant===0||variant===2){
-     rim(x,y+.682,z,.254,.042,variant?0x523729:0xbb8635)
-     cyl(x,y+.748,z,.165,.116,variant?0x4e342b:ivory,.154,12)
-     rim(x,y+.718,z,.171,.037,shirt)
-   }else{
-     ball(x,y+.689,z,.412,.158,.414,variant===1?black:0x6d3524)
-     if(variant===3)ball(x-.168,y+.673,z-.101*s,.216,.234,.21,leather)
-   }
- }
-}
 function cab(i){
  const spec=fleet[i],{paint,accent,trim}=spec
  const cx=-1.732
@@ -218,12 +146,12 @@ function cab(i){
    box(-2.597,2.237,s*1.347,.044,1.475,.048,brass)
    for(const h of [1.52,2.95])box(-2.59,h,s*1.301,.08,.056,.139,bronze)
  }
- crew(-1.438,2.57,.905,1,true,i)
+ seated(-1.423,2.60,.838,PI*.42,i,'rail',.887)
  box(-1.737,3.994,0,1.915,.189,1.795,accent)
  // Polished regulator arm with a dark wooden handle.
- beam(V(-1.263,2.849,.177),V(-1.407,2.772,.576),.048,.044,brass)
- barrel(-1.391,2.772,.602,.045,.191,leather,10)
- barrel(-1.29,2.772,.602,.054,.034,brass,10)
+ beam(V(-1.263,2.849,.177),V(-1.194,2.856,.763),.048,.044,brass)
+ barrel(-1.107,2.856,.768,.045,.244,leather,10)
+ barrel(-.982,2.856,.768,.054,.034,brass,10)
  // Firebox and steam gauges are visible through the open side windows.
  barrel(-1.033,2.741,0,.575,.36,black,24)
  for(const s of pair){
@@ -528,9 +456,10 @@ function coach(i,number,tail){
        box(x+k*.401,1.724,s*1.278,.023,.303,.025,trim)
      }
      box(x,2.042,s*.718,.826,.294,.792,0x73352a)
-     box(x-.353,2.279,s*.718,.144,.896,.781,leather)
-     const kind=(j+number*3+8+(s===1?1:0))%4
-     if((j+s+number)%3!==0)crew(x+.038,2.224-.058*(kind%2),s*.793,s,false,kind)
+     box(x,2.279,s*.351,.787,.896,.143,leather)
+     box(x,2.647,s*.411,.734,.154,.083,ivory)
+     const kind=j+2+(s===1?5:0)
+     if((j+s+number)%3!==0)seated(x+.051,2.196,s*.741,s===1?0:PI,kind+number*3,'coach',.804)
      if(j%2===0)coat('light',x,3.468,s*.712,.236,.185,.177,0xffcf71)
    }
    for(const end of pair){

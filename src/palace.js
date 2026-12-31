@@ -1,3 +1,4 @@
+import {pedestrian} from './people.js'
 import {T,V,box,beam,cyl,lump,ball,arch,local,scene,batch,finish,PI,TAU,cos,sin,abs,max,min,smooth,clamp,bake} from './world.js'
 import {coat,drum,halo,banner} from './finishes.js'
 import {windowBay,lantern} from './shops.js'
@@ -293,13 +294,21 @@ function guard(x,z,turn){
      box(.199*k,.164,.071,.268,.214,.426,iron)
      ball(.402*k,1.461,0,.431,.422,.612,0xaeb8c7)
      cyl(.467*k,1.134,.049,.123,.69,slate)
+     for(const h of [.898,1.331,1.474])cyl(.467*k,h,.049,.143,.042,bronze)
+     ball(.476*k,.798,.073,.264,.286,.293,iron)
+     for(const h of [.224,.292])box(.199*k,h,.143,.212,.038,.036,bronze)
    }
    cyl(0,1.177,0,.414,.924,indigo,.457,10)
    box(0,1.158,.422,.638,.754,.102,wine)
    crest(0,1.286,.509,.289)
    cyl(0,.942,0,.457,.099,bronze,.449)
    ball(0,1.927,0,.785,.874,.791,0x99a5b3)
+   cyl(0,2.101,0,.39,.049,bronze,.377,18)
    box(0,1.992,.373,.53,.118,.083,iron)
+   for(const s of both){
+     ball(s*.289,2.002,.258,.068,.066,.069,gold)
+     box(.297*s,1.945,.279,.044,.287,.059,bronze,s*.71)
+   }
    for(let j=-2;j<=2;j++)box(j*.076,1.818,.383,.032,.139,.05,iron)
    lump(0,2.475,-.088,.225,.655,.584,wine)
    cyl(-.605,1.573,.091,.047,3.161,bronze)
@@ -309,30 +318,7 @@ function guard(x,z,turn){
 
 
 function passenger(x,z,i){
- local(x,.495,z,PI+.27*sin(x),()=>{
-   const coatColor=[0x357686,0xb84034,0x735492,0xe49a36,0x375087][i]
-   const skin=[0xf0be95,0xbc7657,0x9d6548,0xe4a774,0xffd3ab][i]
-   for(let s of both){
-     cyl(.136*s,.346,0,.102,.611,indigo,.128)
-     box(.136*s,.083,.068,.209,.168,.369,iron)
-     cyl(.356*s,.896,0,.094,.533,coatColor,.138,10,0,.125*s)
-     ball(.395*s,.636,.039,.194,.226,.187,skin)
-   }
-   cyl(0,.889,0,.337,.793,coatColor,.248,16)
-   for(let h of [.731,.9,1.063])ball(0,h,.31,.059,.061,.058,gold)
-   cyl(0,1.224,0,.277,.127,i%2?wine:marble,.267)
-   ball(0,1.523,0,.597,.639,.602,skin)
-   for(let s of both)ball(.105*s,1.526,.268,.061,.084,.043,iron)
-   cyl(0,1.754,0,.381,.067,iron,.382,18)
-   cyl(0,1.893,0,.267,.24,i%2?stout:indigo,.227,18)
-   cyl(0,1.811,0,.279,.064,gold,.279,18)
-   box(.731,.326,0,.543,.584,.399,i%2?0x895137:0x35736a)
-   for(let s of both){
-     box(.731+s*.162,.326,0,.055,.618,.437,gold)
-     box(.731+s*.096,.69,0,.029,.142,.072,stout)
-   }
-   box(.731,.756,0,.231,.044,.073,stout)
- })
+ pedestrian(x,.466,z,PI+.27*sin(x),i+5,'castle')
 }
 function greatHall(){
  // The rail head is 0.28 above the paving. Platform edges stay outside the gauge.

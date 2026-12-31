@@ -112,7 +112,10 @@ export function harbor(){
    box(x,3.77,169+j,4.68,.46,.961,0xd99156)
    if(j%4===0)for(let k of [-1,1])cyl(x+k*1.95,1.91,169+j,.34,5.25,wood)
  }
- for(let j=0;j<24;j++)traveler(range(-25,25),4.55,pick([153.66,160.6]),range(0,TAU))
+ for(let j=0;j<24;j++){
+   const x=(j%12-5.5)*4.13+range(-.56,.56)
+   traveler(x,4.557,(j<12?153.92:160.29)+range(-.23,.23),(j<12?0:PI)+range(-.72,.72))
+ }
  for(let i=0;i<5;i++){
    let y=6.97+i*4.6,r=5.22-i*.51
    drum('brick',52,y,186,r,4.74,i%2?red:0xfff2ce,r-.51,18)
@@ -166,7 +169,7 @@ export function depots(){
     box(0,4.163,-1.533,6.229,1.107,.18,frame)
     local(0,4.163,-1.636,PI,()=>banner(s.name.toUpperCase(),6.061,0,0,0,'#144454','#fff0c4'))
     box(0,4.35,2.888,14.489,.218,.199,cream)
-    if(s.type==='load'&&['Passengers','Skiers'].includes(s.f.job[0]))for(let k=0;k<7;k++)traveler(k*1.43-4,.16,0,PI)
+    if(s.type==='load'&&['Passengers','Skiers'].includes(s.f.job[0]))for(let k=0;k<7;k++)traveler(k*1.57-4.71,.102,0,PI,'ski')
     else for(let i=-2;i<=2;i++){
       box(i*2.28,.72,0,1.95,1.18,1.78,0xc18044)
       for(let j of [-1,1])box(2.28*i+j*.65,.71,0,.14,1.28,1.86,0x6b4233)

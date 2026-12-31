@@ -1,18 +1,57 @@
-import {T,V,box,ball,cyl,grid,bake,scene,anim,local,PI,red,teal,gold,cream,ink,sin,cos,min,max,abs,atan2} from './world.js'
+import {T,V,box,ball,cyl,grid,bake,scene,anim,local,PI,red,teal,gold,cream,ink,sin,cos,min,max,abs,atan2,smooth,clamp} from './world.js'
 import {crossings,drive,roadLength,gap} from './highways.js'
+import {makeCar} from './motorcars.js'
 import {trains} from './trains.js'
-import {forks,departures,switchStand,nextRegion} from './routes.js'
+import {coat} from './finishes.js'
+import {lines,forks,departures,switchStand,nextRegion} from './routes.js'
 const asphalt=0x4b5963,carSpeed=10.6
 export const motorcars=[]
+// Match the grade across the whole road, including where the track crosses
+// at an angle. The timber deck sits just below the rail heads.
+const decks=crossings.map(({p,i,s,at})=>{
+ const line=lines[i],d=line.pos(s+.4).sub(line.pos(s-.4)).normalize()
+ const f=drive(at+.4).sub(drive(at-.4)).normalize()
+ const cross=d.z*f.x-d.x*f.z
+ return {p,d,at,span:7.84/abs(cross),skew:-(d.x*f.x+d.z*f.z)/cross}
+})
+function pavement(s,lateral=0,onTyres=false){
+ const p=drive(s)
+ if(lateral){
+   const f=drive(s+.15).sub(p).normalize()
+   p.x-=lateral*f.z;p.z+=lateral*f.x
+ }
+ p.y-=.112
+ for(const deck of decks){
+   if(abs(s-deck.at)>8)continue
+   const {d,p:q}=deck,x=p.x-q.x,z=p.z-q.z
+   const above=q.y+(onTyres?.048:.011)+d.y*(x*d.x+z*d.z)
+   p.y+=(above-p.y)*smooth(3.64,1.87,abs(x*d.z-z*d.x))
+ }
+ return p
+}
+function crossingBoards({p,d,span,skew}){
+ local(p.x,p.y,p.z,atan2(-d.z,d.x),()=>{
+   for(let j=-4;j<=4;j++){
+     // Keep the flange channels immediately inside both rails open.
+     const z=j*.334+(abs(j)>2?Math.sign(j)*.386:0),center=skew*z
+     coat('oak',center,center*d.y-.029,z,span,.156,.318,j%2?0x926749:0xac835e,0,0,Math.asin(d.y))
+     for(const k of [-1,0,1]){
+       const x=center+k*(span*.5-.19)
+       cyl(x,.054+x*d.y,z,.038,.014,0x484547,.038,7)
+     }
+   }
+ })
+}
 export function roadworks(){
  let profile=[[-4.16,0xd9bf95],[-3.87,0xe4d6aa],[-3.82,asphalt],[-3.51,asphalt],[-3.48,cream],[-3.36,cream],[-3.33,asphalt],[3.33,asphalt],[3.36,cream],[3.48,cream],[3.51,asphalt],[3.82,asphalt],[3.87,0xe4d6aa],[4.16,0xd9bf95]]
  grid(profile.length-1,420,(u,v,i)=>{
-  let [r,col]=profile[i],s=v*roadLength,p=drive(s),f=drive(s+.15).sub(p).normalize()
-  return [p.x-r*f.z,p.y-.112,p.z+r*f.x,col]
+  const [r,col]=profile[i],p=pavement(v*roadLength,r)
+  return [p.x,p.y,p.z,col]
  })
+ for(const c of decks)crossingBoards(c)
  for(let s=0;s<roadLength;s+=4.4){
-  let p=drive(s),d=drive(s+.2).sub(p)
-  if(crossings.every(a=>p.distanceTo(a.p)>3.7))box(p.x,p.y-.07,p.z,2.1,.054,.15,0xffdc76,atan2(-d.z,d.x))
+  const p=pavement(s),d=pavement(s+1.05).sub(pavement(s-1.05)).normalize()
+  if(crossings.every(a=>p.distanceTo(a.p)>4.23))box(p.x,p.y+.006,p.z,2.1,.012,.15,0xffdc76,atan2(-d.z,d.x),0,Math.asin(d.y))
  }
  const zones=[[14.25,29.25],[126,126],[160.95,160.95]].map(([a,b],j)=>{
   let z={a,b,closed:false,lights:[],members:j===0?crossings.slice(0,3):[crossings[j+2]]}
@@ -25,24 +64,16 @@ export function roadworks(){
     })
     let lamp=new T.Mesh(new T.SphereGeometry(.4,8,6),new T.MeshBasicMaterial({color:0xff4823}))
     lamp.position.set(u,p.y+2.47,v);lamp.scale.set(1,1,1.48);scene.add(lamp);z.lights.push(lamp)
-    local(p.x,p.y,p.z,atan2(-d.z,d.x),()=>box(0,-.047,r*1.76,.39,.066,3.08,cream))
+    local(p.x,pavement(s).y,p.z,atan2(-d.z,d.x),()=>box(0,.008,r*1.76,.39,.016,3.08,cream))
   }
   return z
  })
  bake()
  const cars=motorcars
  for(let i=0;i<8;i++){
-  let g=new T.Group(),c=[red,0x2b98e5,gold,0x33b293,0x8062ca,0xe2933b,0xe35078,cream][i]
-  scene.add(g)
-  box(0,.64,0,3.8,.88,1.79,c)
-  box(-.18,1.36,0,2.29,.88,1.6,0x27405b)
-  box(-.18,1.88,0,2.36,.24,1.68,c)
-  for(let k of [-1,1]){
-    for(let j of [-1,1])cyl(k*1.2,.44,j*.86,.45,.28,ink,.45,10,PI/2)
-    box(1.91,.78,.52*k,.1,.29,.46,cream)
-    box(-1.91,.78,.52*k,.1,.29,.46,red)
-  }
-  bake(g,false);cars.push({g,s:(roadLength*(i%4)/4+(i<4?4:21))%roadLength,r:i<4?1:-1})
+  const car=makeCar(i)
+  scene.add(car.g)
+  cars.push({...car,s:(roadLength*(i%4)/4+(i<4?4:21))%roadLength,r:i<4?1:-1})
  }
  anim.push((time,dt)=>{
   for(let zone of zones){
@@ -71,9 +102,18 @@ export function roadworks(){
      step=min(step,max(0,next-5.9))
     }
     car.s=(s+r*step+roadLength)%roadLength
-    let p=drive(car.s),d=drive(car.s+r*.44).sub(p).normalize()
-    g.position.set(p.x-1.74*d.z,p.y+.019,p.z+1.74*d.x)
-    g.rotation.set(0,atan2(-d.z,d.x),Math.asin(d.y),'YXZ')
+    const p=drive(car.s),front=drive(car.s+1.22*r),rear=drive(car.s-1.22*r)
+    const d=front.clone().sub(rear).normalize()
+    const ahead=drive(car.s+2.44*r).sub(p).normalize()
+    const steer=clamp(2*(d.z*ahead.x-d.x*ahead.z),-.417,.417)
+    // Use actual lane displacement for the tyres, including at a stop line.
+    const previous=g.position.clone()
+    const frontY=pavement(car.s+1.22*r,r*1.74,true).y,rearY=pavement(car.s-1.22*r,r*1.74,true).y
+    g.position.set(p.x-1.74*d.z,(frontY+rearY)*.5+.013,p.z+1.74*d.x)
+    g.rotation.set(0,atan2(-d.z,d.x),atan2(frontY-rearY,2.44),'YXZ')
+    if(dt>0)car.stopping=step<carSpeed*dt-.00001
+    car.update(car.placed?g.position.distanceTo(previous):0,steer,car.stopping)
+    car.placed=true
   }
  })
 }

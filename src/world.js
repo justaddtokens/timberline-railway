@@ -8,7 +8,6 @@ let seed=71231
 export function rnd(){seed=seed*16807%2147483647;return seed/2147483647}
 export const range=(a,b)=>mix(a,b,rnd()), pick=arr=>arr[floor(rnd()*arr.length)]
 export const anim=[]
-export const personColors=[0xe84d32,0x116c86,0xf99f22,0x44756d,0x365384,0xffffff]
 export const cream=0xffedbe, ink=0x253c52, wood=0x95552d, gold=0xffb52a, red=0xd84429, teal=0x19747a
 const cube=new T.BoxGeometry(), sphere=new T.DodecahedronGeometry(.5,0),orb=new T.SphereGeometry(.5,10,7)
 const geoCache={}, groups=new Map(), color=new T.Color(), mat=new T.MeshLambertMaterial()
@@ -21,12 +20,12 @@ export function finish(geometry,material){
 export const dusk={value:0}
 const tmp=new T.Object3D(), basis=new T.Matrix4()
 let frame=null
-export function local(x,y,z,ry,fn){
+export function local(x,y,z,ry,fn,scale=1){
  const parent=frame
  frame=new T.Matrix4().makeRotationY(ry).setPosition(x,y,z)
+ if(scale!==1)frame.scale(V(scale,scale,scale))
  if(parent)frame.premultiply(parent)
- fn()
- frame=parent
+ try{fn()}finally{frame=parent}
 }
 export function batch(g,c,x,y,z,w,h,d,ry=0,rx=0,rz=0){
  tmp.position.set(x,y,z);tmp.scale.set(w,h,d)
@@ -59,6 +58,44 @@ export function bake(root=scene,shadow=true){
  }
  groups.clear()
 }
+// Weld each rigid part into one draw, retaining separate glass, paint decals
+// and lit materials. Shared parts can be cloned without copying geometry.
+export function assemble(parent,name,material){
+ const part=new T.Group()
+ part.name=name
+ bake(part,false)
+ const verts=[],normals=[],colors=[],indices=[]
+ const m=new T.Matrix4(),normal=new T.Matrix3(),v=V()
+ for(const item of [...part.children]){
+   if(!item.material.isMeshLambertMaterial||item.material.map||item.material.name)continue
+   const {position,normal:n}=item.geometry.attributes
+   for(let j=0;j<item.count;j++){
+     item.getMatrixAt(j,m);normal.getNormalMatrix(m)
+     const offset=verts.length/3
+     const col=item.instanceColor
+     for(let i=0;i<position.count;i++){
+       v.fromBufferAttribute(position,i).applyMatrix4(m);verts.push(v.x,v.y,v.z)
+       v.fromBufferAttribute(n,i).applyNormalMatrix(normal);normals.push(v.x,v.y,v.z)
+       colors.push(col.getX(j),col.getY(j),col.getZ(j))
+     }
+     const index=item.geometry.index
+     for(let i=0;i<(index?.count??position.count);i++)indices.push(offset+(index?index.getX(i):i))
+   }
+   part.remove(item);item.dispose()
+ }
+ if(verts.length){
+   const g=new T.BufferGeometry()
+   g.setAttribute('position',new T.Float32BufferAttribute(verts,3))
+   g.setAttribute('normal',new T.Float32BufferAttribute(normals,3))
+   g.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+   g.setIndex(indices)
+   const m=new T.Mesh(g,material)
+   m.receiveShadow=true;part.add(m)
+ }
+ if(parent)parent.add(part)
+ return part
+}
+
 export const box=(x,y,z,w,h,d,c,ry,rx,rz)=>batch(cube,c,x,y,z,w,h,d,ry,rx,rz)
 export const lump=(x,y,z,w,h,d,c,ry=0,rx=0,rz=0)=>batch(sphere,c,x,y,z,w,h,d,ry,rx,rz)
 export const ball=(x,y,z,w,h,d,c,ry=0,rx=0,rz=0)=>batch(orb,c,x,y,z,w,h,d,ry,rx,rz)

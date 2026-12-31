@@ -18,7 +18,14 @@ try {
    const get=id=>document.getElementById(id)
    const expect=(ok,msg)=>{if(!ok)throw Error(msg)}
    tick()
-   expect(get('list').children.length===27,'Place count')
+   expect(get('list').children.length===29,'Place count')
+   for(const [i,name] of [[27,'Platform Level'],[28,'Roadside']]){
+     const t=probe.trains[0],before=t.s
+     get('places').click()
+     const b=document.querySelector('#list [data-place="'+i+'"]')
+     b.click()
+     expect(probe.step().index===i&&b.textContent.startsWith(name)&&t.s===before,'Lookout '+name)
+   }
    expect([...get('list').children].slice(0,4).map(b=>b.dataset.place).join(',')==='2,7,25,23','Featured landscapes')
    expect(get('jobs').children.length===6,'Switch count')
    const done=[]
