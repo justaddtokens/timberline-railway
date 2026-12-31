@@ -1,3 +1,6 @@
+import {sailboats} from './sailboats.js'
+import {mills} from './pine-mill.js'
+import {flight,landing,balcony,lampPost} from './walkways.js'
 import {castle} from './palace.js'
 import {windmill} from './windmill.js'
 import {sunflowerFarm} from './farm.js'
@@ -6,85 +9,39 @@ import {grid,T,V,TAU,PI,abs,sin,cos,hypot,scene,anim,box,cyl,ball,lump,arch,hip,
 import {harbor,outlands,depots,iceCave} from './landmarks.js'
 import {stopList} from './routes.js'
 import {near,ground,height,city,river,roadDist,bank} from './land.js'
-import {district,gableRoof} from './buildings.js'
+import {district} from './buildings.js'
 import {coat,halo,banner,pitched,drum} from './finishes.js'
-import {windowBay,lantern} from './shops.js'
+import {lantern,flowerBox} from './shops.js'
 import {bookshop} from './shops.js'
 function tree(x,y,z,h,type){
-  plant(x,y,z,h,type==='pink'?5:3)
+  plant(x,y,z,h,type==='pink'?5:3,1,type==='pink')
 }
-function mills(){
- const x=-110,z=-52,y=8.8
- local(x,y,z,0,()=>{
-   coat('oak',0,3,0,16,7,9,0xc44d2c);box(0,6,0,16.5,.55,9.3,cream)
-   local(0,0,0,PI/2,()=>gableRoof(9.14,16.45,6.29,4.047,0x543840,'slate',0xd47346))
-   for(let k of [-1,1])local(0,0,0,k*PI/2,()=>{
-     for(let j=-1;j<=1;j++)windowBay(j*2.411,3.587,8,1.285,2.251,cream,j!==0)
-     windowBay(0,7.594,8.25,1.646,1.55,cream,true)
-     box(0,1.422,8.141,9,.186,.29,cream)
-   })
-   for(let k of [-1,1])local(0,0,0,k===1?0:PI,()=>{
-     box(0,5.685,4.597,16.363,.277,.555,0x754227)
-     for(let j=-3;j<3;j++){
-       let x=(j+.5)*2.35
-       windowBay(x,4.311,4.536,1.565,1.588,cream,(j+k)%3!==0)
-       if(k===1&&j>=1)continue
-       for(let s of [-1,1])beam(V(x+s*1.108,.283,4.587),V(x-s*1.108,3.219,4.587),.127,.125,0x743d23)
-     }
-     box(0,6.02,4.944,6.98,1.182,.31,0x643425)
-     banner('PINE MILL',6.335,0,6.026,5.118,'#663e26','#ffeca9')
-     for(let s of [-1,1])lantern(s*7.213,3.193,4.736)
-   })
-   for(let i=-3;i<=3;i++){box(i*2.35,3,4.58,.17,6,.17,cream);box(i*2.35,3,-4.58,.17,6,.17,cream)}
-   for(let j=0;j<9;j++)box(2.97+j*.497,1.544,4.831,.445,3.039,.133,0x935327)
-   for(let s of [-1,1])beam(V(5+s*2.143,.121,4.96),V(5-s*2.143,3.083,4.96),.144,.164,cream)
-   box(5,1.5,4.7,4.6,3.7,.21,0x503325)
-   coat('brick',-5,8,-1,2.3,7.6,2.5,brickColor)
-   box(-5,11.7,-1,2.75,.72,2.91,cream)
-   box(1,-.3,-8.4,37,.77,4.2,wood)
-   for(let i=0;i<42;i++)coat('oak',-13.64+i*.713,-.3,5.4,.695,.77,3,i%3?0x805338:0x704431)
-   for(let i=0;i<9;i++)coat('oak',-13+i*3.5,.515,6.74,.23,1.39,.24,0x674633)
-   for(const h of [.45,1.195])coat('oak',1,h,6.74,28.4,.148,.147,0x815032)
-   for(let a of [-12,-7,1,6,11,15]){box(a,-4.6,6,.65,9,.65,wood);box(a,-4.6,3,.65,9,.65,wood)}
-   for(let i=-1;i<=1;i++)for(let j=0;j<3;j++){
-     cyl(11,j*.83+.48,6+i*.91,.48,6.22,wood,.48,9,0,PI/2)
-     cyl(14.14,j*.83+.48,6+i*.91,.35,.1,cream,.35,9,0,PI/2)
-   }
-   box(12,4,-5,1.4,9,1.4,gold);box(12,8.8,-8.5,1,1,12,gold)
-   cyl(12,7,-10,.06,3.35,ink);box(12,5.3,-10,4.66,1.16,2,0xf4b964)
- })
- for(let i=0;i<4;i++)cyl(-100,.27,-44+i*1.22,.52,6.3,wood,.52,9,0,PI/2)
- for(let x of [-117,-109])box(x,3.7,-42.7,.64,9.53,.84,wood)
- cyl(-113,4.44,-42.7,.59,10.77,ink,.59,12,0,PI/2)
- for(let i=-4;i<=4;i+=2)box(x+i*2,y/2-2,z+3,1,y+4,1,wood)
- bake()
- const wheel=new T.Group();scene.add(wheel);wheel.position.set(x-3,4.44,z+9.3)
- for(let i=0;i<14;i++){
-   let a=TAU*i/14
-   coat('oak',4.8*cos(a),4.8*sin(a),0,.54,2.17,3.6,0x996137,0,0,a)
-   for(const s of [-1,1]){
-     coat('oak',4.3*cos(a),4.3*sin(a),s*1.73,.68,2.11,.207,0x663e25,0,0,a)
-     box(4.47*cos(a),4.47*sin(a),s*1.84,.12,2.19,.13,0x353431,0,0,a)
-     cyl(4.17*cos(a),4.17*sin(a),s*1.86,.127,.19,0x2a2a2b,.127,8,PI/2)
-   }
-   if(i%2===0)box(0,0,0,9.7,.32,.33,0x693c22,0,0,a)
- }
- cyl(0,0,0,1.08,4.5,0x65412a,1.08,12,PI/2)
- bake(wheel,false);anim.push(t=>wheel.rotation.z=-t*.26)
-}
-const brickColor=0x97372d
 function port(){
  harbor()
- for(let [x,z] of [[-14,180],[4,183],[20,181],[-3,209],[74,205],[-34,193]]){
-   let boat=new T.Group();scene.add(boat);boat.position.set(x,.3,z);boat.rotation.y=range(-2,2)
-   lump(0,0,0,4.8,3.4,10.3,red);lump(0,.85,0,4.42,2.26,10.13,cream);cyl(0,6,0,.13,11,wood)
-   for(let i=0;i<9;i++)box(0,2.6+i*.89,(4.1-.42*i)*.53,.15,.93,4.1-.42*i,i===2?teal:cream)
-   bake(boat,false);anim.push(t=>{boat.rotation.z=.09*sin(x+t);boat.position.y=.37+.17*sin(1.45*t+x)})
- }
+ sailboats()
 }
 function blossom(){
- let x=118,z=84,y=height(x,z)
- cyl(x,y-3,z,11,6,0x777b72,9.3,9)
+ const x=118,z=84,y=20.2
+ local(x,y,z,0,()=>{
+   coat('ashlar',0,-5.543,0,13.552,10.481,13.552,0x928875)
+   for(let j=0;j<4;j++){
+     const w=15.447-j*.578
+     coat('stone',0,-3.264+j*.831,0,w,.865,w,0x94836f)
+   }
+   coat('stone',0,-.215,0,14.561,.43,14.561,0xd6c6ad)
+   for(let face=0;face<4;face++)local(0,0,0,face*PI/2,()=>{
+     for(let i=-4;i<=4;i++){
+       if(face===0&&Math.abs(i)<2)continue
+       box(i*1.682,.566,6.778,.194,1.151,.194,red)
+       box(i*1.682,1.161,6.778,.295,.112,.305,gold)
+       for(const h of [.416,.932])box(i*1.682,h,6.778,1.695,.124,.136,red)
+     }
+     for(const s of [-1,1]){
+       coat('ashlar',s*5.827,-2.602,7.25,.637,4.741,.699,0xb9ac9c)
+       lampPost(s*5.892,.007,5.914,1.419)
+     }
+   })
+ })
  local(x,y,z,0,()=>{
   for(let j=0;j<4;j++){
     let w=13-1.9*j
@@ -105,26 +62,80 @@ function blossom(){
         halo(s*w*.431,3.343,w*.459+.243,1.187)
       }
       box(0,.816,w*.353,w*.716,.167,.179,red)
+      for(let k=-5;k<=5;k++){
+        box(k*w*.081,3.791,w*.412,.172,.198,w*.21,0x7b321d)
+        box(k*w*.081,3.694,w*.477,.149,.107,.221,gold)
+      }
+      if(j===0&&face===0){
+        for(const s of [-1,1]){
+          coat('barnwood',s*.758,1.526,w*.39,1.458,3.027,.121,0x6a3023)
+          box(s*.118,1.56,w*.398,.079,.542,.153,gold)
+          lantern(1.747*s,2.275,w*.389)
+        }
+      }
+      box(0,4.106,w*.498,w+.094,.139,.119,0xdaa247)
+      if(j>0){
+        for(let k=-4;k<=4;k++)box(k*w*.119,.608,w*.49,.074,1.218,.078,red)
+        for(const h of [.141,.721,1.116])box(0,h,w*.49,w,.091,.116,red)
+      }
     })
     box(0,j*5+3.96,0,w,.27,w,red)
     for(let i of [-1,1])for(let k of [-1,1])ball(i*w*.5,j*5+4.57,k*w*.5,.58,1.39,.58,gold)
   }
   cyl(0,23,0,.42,6,gold,0)
+  for(let i=0;i<6;i++)cyl(0,22.326+i*.46,0,.919-i*.103,.288,gold,.48-i*.054,12)
  })
- local(113,0,103,0,()=>{
-  for(let s of [-1,1])cyl(s*5.1,9,0,.53,18,red)
-  box(0,17.15,0,14,.8,1.05,red);box(0,17.84,0,15.4,.76,1.45,ink);box(0,15.1,0,12,.65,.87,red)
+ flight(V(x,20.2,91.24),V(x,15.34,96.185),4.294,height)
+ landing(x,15.34,96.906,5.42,1.528,height)
+ flight(V(x,15.34,97.638),V(x,9.838,103.681),4.294,height)
+ coat('stone',x,9.622,104.721,9.42,.425,2.29,0xd4bf98)
+ for(const k of [-1,1]){
+   lampPost(x+k*2.436,15.34,96.893,1.411)
+   lampPost(x+k*2.33,9.839,104.927,1.667)
+ }
+ local(x,9.835,104.83,0,()=>{
+   for(const s of [-1,1]){
+     cyl(s*3.668,3.177,0,.369,6.628,red,.291,16)
+     for(const h of [.084,.903,5.846])cyl(s*3.668,h,0,.467,.223,gold,.461,14)
+     cyl(s*3.668,.476,0,.458,.744,ink,.437,12)
+     beam(V(s*4.55,6.836,0),V(s*6.376,7.356,0),.395,1.006,ink)
+   }
+   box(0,6.384,0,10.75,.646,.792,red)
+   box(0,6.836,0,10.865,.429,1.088,ink)
+   box(0,4.933,0,9.857,.395,.566,red)
+   box(0,5.629,.36,1.082,1.728,.281,gold)
+   box(0,5.629,.519,.83,1.454,.094,0x235046)
+   box(0,5.619,.595,.453,.453,.071,gold,0,0,PI/4)
  })
  for(let i=0;i<21;i++){
    let a=TAU*i/21,x=118+19*cos(a),z=84+12*sin(a)
-   if(near(x,z)>4.5)tree(x,height(x,z),z,range(5,9),'pink')
+   if(near(x,z)>4.5){
+     const h=range(5,9),y=height(x,z)
+     if(abs(x-118)<6.5&&z>89)continue
+     tree(x,y,z,h,'pink')
+   }
  }
  bake()
 }
 export const cable={lower:V(-125,40,-89),upper:V(-54,87,-111),offset:2.41,travel:.439}
 function alpine(){
- bookshop(-108,23.65,-96)
- district('ridge',(x,z)=>x< -110?24.731:height(x,z)-.126)
+ bookshop(-108,23.65,-96,true)
+ district('ridge',24.731)
+ // The uphill stop and three shop porches share one continuous timber walk.
+ const station=stopList.find(s=>s.name==='Snowdrop Inn'),deck=station.edge.pos(station.s).y+.205
+ const mid=21.47
+ flight(V(-108,23.658,-90.47),V(-109.12,mid,-88.32),2.23,height)
+ landing(-111.28,mid,-87.4,6.86,2.16,height)
+ balcony(V(-114.59,mid,-86.414),V(-107.93,mid,-86.414))
+ balcony(V(-112.616,mid,-88.388),V(-110.37,mid,-88.388))
+ flight(V(-107.85,mid,-87.4),V(-105.81,deck,-87.4),1.854,height)
+ landing(-114.49,24.36,-90.93,2.29,1.63,height)
+ flight(V(-114.49,24.36,-90.13),V(-113.695,mid,-88.35),1.654,height)
+ flight(V(-97.90,24.746,-93.982),V(-94.46,deck,-89.527),1.79,height)
+ for(const x of [-114.56,-107.992])lampPost(x,mid,-86.42)
+ lampPost(-94.923,deck,-89.42)
+ lampPost(-98.99,24.746,-93.82)
+ for(let x=-113.3;x< -109.6;x+=1.21)flowerBox(x,mid+.617,-86.279,1.19)
  // A timber gallery bridges the cut above the railway on the ski-shop side.
  local(-120.96,24.27,-90.23,.15,()=>{
    box(0,-.124,0,13.388,.429,2.09,0xd5b886)

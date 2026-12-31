@@ -1,3 +1,4 @@
+import {flight} from './walkways.js'
 import {T,V,PI,box,beam,cyl,lump,ball,local,batch,arch} from './world.js'
 import {coat,halo,banner,pitched,surfacePart} from './finishes.js'
 import {windowBay,flowerBox,flue,rainpipe,awning,lantern} from './shops.js'
@@ -16,7 +17,7 @@ const finishes={
 export function district(area,base){
  for(const p of lots)if(p.area===area){
    const y=typeof base==='function'?base(p.x,p.z):base
-   local(p.x,y,p.z,p.turn,()=>building(p))
+   local(p.x,y,p.z,p.turn,()=>building(p,true))
  }
 }
 
@@ -274,7 +275,7 @@ function roofline(p,h,body,accent){
  }
  if(style!=='warehouse')flue((id%2?1:-1)*w*.31,h+.057,-d*.208,style==='brick')
 }
-export function building(p){
+export function building(p,inWorld=false){
  const {width:w,depth:d,style,id,goods,floors}=p
  const wall=finishes[style],color=wall[1+(id*5+Math.floor(id/3))%(wall.length-1)]
  const accent=style==='chalet'?walnut:style==='deco'?0x1d5260:style==='farm'?pine:accents[(id+floors)%accents.length]
@@ -286,7 +287,9 @@ export function building(p){
    box(0,-.143,(d+depth)/2,w+.216,.319,depth+.121,0xc49a72)
    for(let s of sides){
      const x=s*(w*.5-.087),z=d/2+depth
-     box(x,-2.707,z-.166,.272,5.581,.236,walnut)
+     const postDepth=cabin?7.431:5.581
+     coat('oak',x,-postDepth/2,z-.166,.272,postDepth,.271,walnut)
+     coat('ashlar',x,-postDepth+.316,z-.166,.621,1.157,.615,0x938675)
      box(x,.43,z,.137,.947,.123,oak)
      box(x,.904,z-depth*.5,.128,.103,depth,oak)
      if(wide){
@@ -294,15 +297,13 @@ export function building(p){
        box(x*.45,.456,z,.138,.957,.131,oak)
      }
    }
-   const n=cabin?25:3
    const x=p.goods?0:w*.229,z=d/2+depth
-   for(let j=0;j<n;j++){
-     const h=cabin?6.588-j*.196:1.431
-     box(x,.034-j*.196-h/2,z+.159+j*.254,wide?2.766:1.942,h,.277,0xb58e68)
-   }
-   if(cabin)for(let s of sides){
-     beam(V(x+s*.918,.872,z),V(x+s*.918,-3.812,z+6.239),.082,.091,walnut)
-     for(let j=0;j<n;j+=6)box(x+s*.918,.457-j*.196,z+.159+j*.254,.095,.885,.098,walnut)
+   if(!cabin||!inWorld)flight(V(x,.015,z),V(x,cabin?-5.48:-.379,z+(cabin?6.24:.838)),wide?2.766:1.942,()=>cabin?-6.42:-.668)
+   if(cabin)for(const k of [-1,1]){
+     const post=x+k*.866
+     coat('oak',post,-3.671,z-.14,.286,7.344,.316,walnut)
+     coat('ashlar',post,-6.97,z-.14,.674,1.408,.669,0x998575)
+     beam(V(post,-1.89,z-.16),V(post,-.254,d/2),.177,.166,oak)
    }
  }
  coat(wall[0],0,h*.5-.176,0,w,h+.35,d,color)

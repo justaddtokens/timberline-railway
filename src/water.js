@@ -248,6 +248,15 @@ export function water(){
  col*=.68+.7*wave.r+.48*(ripple.b-.5)*f;
  col=mix(col,vec3(.36,.63,.81),.4*smoothstep(.15,.57,refl.y)*(.19+wave.g)*(.67-.42*view.y));
  col+=vec3(.82,.75,.6)*(sun+.43*smoothstep(.81,.97,wave.b)*f);
+ // The paddles disturb the stream below Pine Mill.
+ if(abs(x.x+113.)<11.&&abs(x.y+42.62)<4.5){
+   vec2 q=x-vec2(-113.,-42.62);
+   float trail=length(q*vec2(.51,1.0));
+   float wake=1.-smoothstep(1.05,3.47,trail+.317*(wave.r-.5));
+   float flecks=texture2D(grit,q*vec2(.21,.45)+vec2(time*.156,0.)+.088*ripple.xy).r;
+   col=mix(col,vec3(.057,.514,.615),wake*.46);
+   col=mix(col,vec3(.79,.938,.926),wake*smoothstep(.43,.83,flecks+.18*wave.b+.1*sin(trail*9.-time*3.41)));
+ }
  // Water boils up under the impact line, then fans out into the lake.
  if(abs(x.x+22.)<36.&&abs(x.y+79.)<31.){
    vec2 q=x-vec2(-22.,-79.);

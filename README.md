@@ -20,6 +20,12 @@ Select **Ride train** at Grand Central. The train waits before the junction unti
 
 Open **Switches** for a specific region, or press **Play** beside a delivery. If the train has passed the turn, it continues to Grand Central and takes the right line on its next pass. **Auto tour** restores all six pickup routes. Opening the switch panel pauses travel while you decide.
 
+## Mountain stops and Gem Mine
+
+Open **Places** to watch logs being hoisted at [Pine Mill](https://timberline-railway.x-games.workers.dev/#mill), follow the stairs up from [Snowdrop Platform](https://timberline-railway.x-games.workers.dev/#snowdrop), or see the winding wheels and ore carts at [Gem Mine](https://timberline-railway.x-games.workers.dev/#mine). Choosing a view leaves the train on its current route.
+
+Run `npm run test:terrain` to check the track and platform clearances, exercise the machinery, and save close-up views in `checks/terrain/`.
+
 ## People and road traffic
 
 Open **Places** and choose [Platform Level](https://timberline-railway.x-games.workers.dev/#platform) to meet the travelers at Grand Central. From [Roadside](https://timberline-railway.x-games.workers.dev/#crossing), watch the eight vintage vehicles cross the railway. Press **L** to see their lights at dusk. Both views leave the train and its current delivery in place.

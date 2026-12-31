@@ -1,3 +1,4 @@
+import {stationGround} from './depot-sites.js'
 import {pasture} from './farmground.js'
 import {noise,dress} from './surfaces.js'
 import {coat,surfacePart} from './finishes.js'
@@ -13,7 +14,9 @@ export const ground=(x,z)=>land[at(x,z)]??-5
 export function height(x,z){
  if(abs(x)>348||abs(z)>348)return -6
  let q=at(floor(x),floor(z)),a=x-floor(x),b=z-floor(z)
- return mix(mix(land[q],land[q+1],a),mix(land[q+N],land[q+N+1],a),b)
+ // grid() joins opposite corners. Match its two triangles exactly so
+ // stair footings, tree roots and bridge piers land on the visible surface.
+ return (1-max(a,b))*land[q]+min(a,b)*land[q+N+1]+(a>b?(a-b)*land[q+1]:(b-a)*land[q+N])
 }
 const hill=new Float32Array(N*N).fill(-10),street=new Float32Array(N*N).fill(99),rd=new Float32Array(N*N).fill(99)
 export const roadDist=(x,z)=>rd[at(x,z)]
@@ -34,11 +37,13 @@ for(const track of allTracks){
       hill[k]=max(hill[k],p.y-.95-max(0,d-3.7)*2.55)
     }
    }
-   for(let x=Math.round(p.x)-6;x<=Math.round(p.x)+6;x++)for(let z=Math.round(p.z)-6;z<=Math.round(p.z)+6;z++){
+   // Feather the high mountain cut into the hillside instead of leaving
+   // a vertical wall wherever the track search radius ends.
+   const reach=p.z< -58?21:9
+   for(let x=Math.round(p.x)-reach;x<=Math.round(p.x)+reach;x++)for(let z=Math.round(p.z)-reach;z<=Math.round(p.z)+reach;z++){
     let k=at(x,z),d=hypot(x-p.x,z-p.z)
     if(d<dd[k])dd[k]=d
-    if(d<2.7)trackY[k]=min(trackY[k],p.y-.26)
-    else if(d<6)trackY[k]=min(trackY[k],p.y-.26+(d-2.7)*2.3)
+    if(d<reach)trackY[k]=min(trackY[k],p.y-.29+max(0,d-2.62)**1.52*1.19)
    }
  }
 }
@@ -110,11 +115,12 @@ function raw(x,z){
    y=mix(y,5.925+.099*max(0,-x-112),verge)
  }
  y=mix(y,-6,smooth(.86,1.03,d))
- if(z>167&&z<202&&x>25)y=max(y,ridge(x,z,52,186,8,19)-1)
+ // Continue the lighthouse island below the waterline.
+ if(z>160&&z<221&&x>18&&x<86)y=max(y,7-8/19*hypot(x-52,(z-186)*1.1))
  if(basin(x,z)<1.55)y=min(y,mix(-5,145,smooth(.94,1.60,basin(x,z))))
  if(z>-72)y=min(y,-4+max(0,abs(x-river(z))-5-1.3*sin(z*.18))*1.05)
  if(x>82&&z<35)y=min(y,-3+max(0,abs(x-134-10*sin(z*.078))-4)*1.45+max(0,z-16)+max(0,-z-67))
- if(x<-32)y=min(y,-3.4+max(0,bank(x,z)-4.3)*1.64)
+ if(x< -32)y=min(y,-3.4+max(0,bank(x,z)-4.3)*1.64)
  // A cut into the hillside carries the path between the ski shop and the inn.
  if(x>-134&&x<-110&&z>-103&&z<-86){
    const t=smooth(-134,-129,x)*smooth(-110,-114,x)*smooth(-103,-99,z)*smooth(-86,-89,z)
@@ -126,7 +132,15 @@ function raw(x,z){
    y=min(y,92.6+max(0,cut-8.4)*3.75)
  }
  if(x< -172&&z>53&&z<136)y=pasture(x,z,y)
- return min(y,trackY[at(x,z)])
+ y=stationGround(x,z,y)
+ // Fill short gaps under exposed sleepers with a sloped ballast shoulder.
+ // Keep spans over water and larger drops open for bridges and trestles.
+ const k=at(x,z),bed=trackY[k],gap=bed-y
+ if(y>.5&&dd[k]<4.6&&gap>.14){
+   const strength=smooth(2.79,.91,gap)*smooth(3.23,1.61,dd[k])
+   y=mix(y,bed-.14,strength)
+ }
+ return min(y,bed)
 }
 export function terrain(){
  for(let z=-H;z<H;z++)for(let x=-H;x<H;x++)land[at(x,z)]=raw(x,z)
@@ -208,7 +222,7 @@ export function rails(){
           return g
         })
         for(let r of [-1,1]){
-          const y=max(-2,height(p.x-r*1.28*sin(-angle),p.z+r*1.28*cos(angle)))-p.y
+          const y=max(-2,height(p.x+r*1.45*sin(angle),p.z+r*1.45*cos(angle)))-p.y
           const foot=V(0,min(y-.38,-1.25),1.45*r)
           beam(foot,V(0,-.72,1.15*r),.54,.56,0x614531,oak)
           if(p.y+foot.y<.62)coat('stone',0,.4-p.y,foot.z,1.58,2.47,1.68,0x9a8a75)
@@ -244,7 +258,9 @@ export function rails(){
         for(let r of [-1,1])beam(V(0,-4,0),V(r*3.24,-.68,0),1.03,2.8,col)
       }else{
         for(let r of [-1,1]){
-          box(0,-h*.5-.85,r*1.14,.46,h+1.2,.5,0x77402a)
+          const drop=max(.91,p.y-max(-2,height(p.x+r*1.14*sin(angle),p.z+r*1.14*cos(angle))))
+          coat('oak',0,-drop*.5-.55,r*1.14,.49,drop+.38,.51,0x72432b)
+          if(drop>1.66)coat('stone',0,-drop+.02,r*1.14,.814,1.19,.821,0x958679)
           if(h>3)beam(V(0,-3.6,r*1.14),V(3.3,-.66,r*1.14),.36,.38,wood)
         }
         box(0,-.75,0,1,.47,3.76,0xbb6036)

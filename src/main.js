@@ -18,7 +18,7 @@ const places=[
  ['Old Town Central','Clock tower & platforms',[25,32.8,94],[0,13.7,31],'trainIcon','#c45236'],
  ['Curtain Falls','The hidden cliff line',[-42,43,-23],[-21,15.5,-83],'waveIcon','#1785a4'],
  ['Summit Ridge','Skiers · Mountain line',[4.6,39,96],[-22,61,-128],'mount','#526da0'],
- ['Pine Mill','Logs & waterwheel',[-114,24,-15],[-109,10,-52],'tree','#19745e'],
+ ['Pine Mill','Logs & waterwheel',[-96,21.39,-25.15],[-109,11.1,-52],'tree','#19745e'],
  ['Golden Fields','Farms & windmill',[-181,40,9],[-129,27.14,58],'farm','#bf7e29'],
  ['Lantern Harbor','Boats & lighthouse',[26,46,250],[7,8.8,159],'boat','#276b90'],
  ['Blossom Hill','Pagoda & gardens',[143,43,127],[117,25,83],'flower','#bf4d70'],
@@ -28,7 +28,7 @@ const places=[
  ['Summit Cave','Crystal tunnel',[-3,108,-111],[-51,96,-139],'mount','#496496'],
  ['Eagle Point','Look down on town',[7,111,-134],[0,8,10],'mount','#215477'],
  ['Orchard Bay','Apple pickup',[208,29,156],[182,9,114],'tree','#4b8934'],
- ['Gem Mine','Crystal loading dock',[227,23,-20],[220,16,-49],'mount','#73548e'],
+ ['Gem Mine','Crystal loading dock',[232,22.51,-19.5],[222,17.52,-50],'mount','#73548e'],
  ['West Crossing','Cars & signals',[-29,30,68],[-55,5,44],'trainIcon','#ba7424'],
  ['Station Bakery','Grand Central · Victorian',[26,13.24,3.4],[33,12.32,24.54],'shop','#9e482d','bakery'],
  ['Citrus Market','Old Town · Riviera',[16.3,12.25,17.9],[9.79,11.45,-1.4],'shop','#cc7430','market'],
@@ -43,7 +43,8 @@ const places=[
  ['Redwood Glen','Lumber · Forest trestle',[-183,12.6,-56],[-155,12,-45],'tree','#315a3e'],
  ['Castle Hall','Ring the bells',[-70.9,25.58,103.21],[-90,25.92,103],'castle','#873448'],
  ['Platform Level','Travelers at Grand Central',[6.17,7.46,37.37],[8.53,6.38,35.94],'trainIcon','#13686c'],
- ['Roadside','Traffic at West Crossing',[-49.35,7.94,53.35],[-54.43,6.2,50.88],'trainIcon','#ad4824']
+ ['Roadside','Traffic at West Crossing',[-49.35,7.94,53.35],[-54.43,6.2,50.88],'trainIcon','#ad4824'],
+ ['Snowdrop Platform','Mountain village & stairs',[-91,27.61,-73],[-105,22.72,-90.2],'mount','#425e67']
 ]
 const paths={castle:'M3 3v4h4V3h3v4h4V3h3v4h4V3v18H3z M10 21v-5a2 2 0 0 1 4 0v5',mount:'M1 20 9 4l5 9 3-6 6 13z M6 10l3 2 2-2',tree:'M12 2 5 11h3l-5 7h18l-5-7h3z M12 18v4',farm:'M7 21l2-9h6l2 9zM12 10l7-7m-7 7 7 7m-7-7L5 3m7 7-7 7',boat:'M2 16h20l-4 5H6z M12 2v11H4z M16 6v7h5z',flower:'M12 21v-7 M12 14C0 12 5 4 9 7c-1-7 7-7 6 0 4-3 9 5-3 7z M12 20l6-3',bridge:'M2 5v15M22 5v15M2 8h20M3 19c0-11 18-11 18 0'}
 paths.shop='M3 10v11h18V10 M2 10l2-7h16l2 7 M2 10q2 5 5 0q2 5 5 0q2 5 5 0q2 5 5 0 M9 21v-6h6v6'
@@ -184,7 +185,7 @@ function place(i,instant=false){
    to.x-=20.12*(sc-1)
  }
  if(index===23)to.sub(target).multiplyScalar(clamp((camera.aspect<1?.802:1.696)/camera.aspect,1,2.28)).add(target)
- if(index<26&&camera.aspect<1.36&&!places[index][6]&&![1,3,7,10,13,25].includes(index)){
+ if((index<26||index===29)&&camera.aspect<1.36&&!places[index][6]&&![1,3,7,10,13,25].includes(index)){
   let sc=clamp(1.23/camera.aspect,1,index===9?2.18:1.64)
   to.sub(target).multiplyScalar(sc).add(target)
  }
@@ -477,7 +478,7 @@ async function launch(){
  await loadLandscape()
  setup();controls()
  const entry=places.findIndex(p=>p[6]&&'#'+p[6]===location.hash)
- const first=({ '#castle':8,'#hall':26,'#windmill':24,'#farm':23,'#forest':25,'#canyon':7,'#summit':2,'#mine':13,'#falls':1,'#town':0,'#platform':27,'#crossing':28 })[location.hash]??(entry>=0?entry:2)
+ const first=({ '#castle':8,'#hall':26,'#windmill':24,'#farm':23,'#forest':25,'#canyon':7,'#summit':2,'#mine':13,'#falls':1,'#town':0,'#mill':3,'#snowdrop':29,'#platform':27,'#crossing':28 })[location.hash]??(entry>=0?entry:2)
  lighting(entry>=0&&entry!==23&&entry!==24);place(first,true)
  if(location.hash&&location.hash!=='#check'&&location.hash!=='#engines')scenicStart(first)
  if(location.hash==='#engines'){

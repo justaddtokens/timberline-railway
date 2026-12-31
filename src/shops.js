@@ -1,3 +1,4 @@
+import {flight} from './walkways.js'
 import {T,V,PI,box,beam,cyl,lump,ball,local,batch,arch} from './world.js'
 import {coat,halo,banner,pitched,surfacePart} from './finishes.js'
 
@@ -210,29 +211,19 @@ export function market(x,y,z){
    flue(-1.835,h+.34,-1.19)
  })
 }
-export function bookshop(x,y,z){
+export function bookshop(x,y,z,inVillage=false){
  local(x,y,z,0,()=>{
    const w=6.83,d=6.3,h=11.96
    // A stone retaining wall steps down the steep terrain below the entrance.
    coat('stone',0,-3.78,1.03,w+.5,7.54,d+2.09,0x9e8871)
    coat('stone',0,1.87,0,w,3.77,d,0xbb9f82)
    box(0,-.18,d/2+1,w+.63,.376,2.76,0xdbc098)
-   for(let j=0;j<10;j++)box(0,-4.28-j*.108,d/2+2.48+j*.259,2.55,8.16-.216*j,.283,0xc29770)
-   box(0,-5.2,8.86,2.56,6.05,1.6,0xc29770)
-   for(let s of sides){
-     beam(V(s*1.23,.906,5.42),V(s*1.23,-1.345,7.92),.083,.094,wood)
-     box(s*1.23,-1.78,7.92,.096,.975,.11,wood)
-     for(let j=0;j<22;j++){
-       const px=s*(1.396+j*.245)
-       box(px,-5.73-j*.109,8.858,.256,6.682-j*.218,1.573,0xb58b6a)
-       if(j%4===0)box(px,-1.94-j*.218,9.53,.09,1.015,.102,wood)
-     }
-     beam(V(s*1.396,-1.47,9.53),V(s*6.58,-6.08,9.53),.095,.088,wood)
-   }
-   box(0,-1.461,9.53,2.796,.095,.094,wood)
+   if(!inVillage)flight(V(0,.008,5.53),V(0,-2.24,8.4),2.28,()=>-4)
    for(let s of sides){
      for(let i=0;i<3;i++)box(s*(1.48+i*.97),.49,d/2+2.22,.112,.982,.129,wood)
      box(s*2.536,.936,d/2+2.22,2.285,.116,.144,oak)
+     coat('stone',s*3.417,-2.36,5.15,.554,4.71,.633,0x998574)
+     beam(V(s*3.32,-1.814,4.076),V(s*3.32,-.254,5.28),.237,.238,espresso)
    }
    coat('plaster',0,(h+3.66)/2,0,w,h-3.66,d,0xffe2b7)
    sideWalls(w,d,h,wood,wood,true)

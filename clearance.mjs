@@ -1,12 +1,31 @@
+import {sites} from './src/depot-sites.js'
 import {T,V,scene} from './src/world.js'
 import {allTracks as lines} from './src/routes.js'
-import {terrain,rails,height} from './src/land.js'
+import {terrain,rails,height,near} from './src/land.js'
 import {town} from './src/town.js'
 import {regions,cable} from './src/regions.js'
 import {water} from './src/water.js'
 import {centralSignal} from './src/traffic.js'
 import assert from 'node:assert/strict'
 terrain(); rails();water();town();regions();centralSignal()
+// Check the full width of the passenger decks, including the curved
+// mountain approach. A clear rail centerline alone won't catch buried steps.
+let deckClearance=Infinity,maxCut=0
+assert.equal(sites.length,8)
+for(const site of sites){
+ for(let i=-28;i<=28;i++)for(let j=-9;j<=9;j++){
+   const gap=site.y-height(...site.point(i/4,j/4))
+   assert(gap>.45,'Ground breaking through '+site.stop.name+' deck at '+i/4+', '+j/4)
+   deckClearance=Math.min(deckClearance,gap)
+ }
+}
+for(let x=-196;x<=147;x++)for(let z=-196;z< -60;z++){
+ if(near(x,z)>9)continue
+ const y=height(x,z)
+ maxCut=Math.max(maxCut,y-Math.min(height(x-1,z),height(x+1,z),height(x,z-1),height(x,z+1)))
+}
+assert(maxCut<12,'Abrupt cliff at edge of railway excavation')
+console.log('Minimum station deck clearance',deckClearance.toFixed(2),'Maximum single-cell change along alpine cuts',maxCut.toFixed(2))
 // Sample the complete moving cabin footprint, including the roof overhang.
 let airGap=Infinity
 for(let j=0;j<=240;j++){

@@ -80,16 +80,24 @@ export function stonework(kind){
        float steep=1.-smoothstep(.22,.72,n.y+.32*(d.r-.5)+.23*(s.g-.5));
        float bench=smoothstep(.28,.75,d.r+.27*s.g+.08*sin(.53*p.y+p.x*.14));
        steep*=1.-.74*bench*smoothstep(.21,.51,n.y)*(1.-smoothstep(46.,79.,p.y));
-       float cliff=max(steep,smoothstep(61.,97.,p.y+15.*(d.r-.5)));
+       // Bare rock on steep faces. Keep tufted grass on ledges, without
+       // stretching the top-down meadow texture into vertical streaks.
+       float scarp=1.-smoothstep(.35,.72,n.y+.17*(s.r-.5)+.12*(d.b-.5));
+       float cliff=max(max(scarp,steep),smoothstep(61.,97.,p.y+15.*(d.r-.5)));
        float cap=smoothstep(95.,113.,p.y+29.*(d.x-.5)+6.*s.y+7.*sin(.221*p.x+p.z*.079))*
              smoothstep(.31,.72,n.y+.15*d.y+.092*s.x+.0023*max(0.,p.y-110.));
        float vein=texture2D(grit,vec2(p.x*.041+p.z*.008,p.y*.006)).r;
        float drift=smoothstep(102.,134.,p.y+41.*(vein-.43)+12.*(s.x-.4));
        cap=max(cap,drift*smoothstep(.11,.39,n.y+.23*(d.x-.4)));
        cap*=.09+.91*smoothstep(.10,.32,n.y+.21*(vein-.5));
+       // A windblown apron around the ski landing, high above the valley.
+       float skiBowl=length((p.xz-vec2(5.,-138.))*vec2(.83,.61));
+       float crust=1.-smoothstep(7.,13.1,skiBowl+3.1*(d.r-.5)+.91*(s.g-.53));
+       cap=max(cap,crust*smoothstep(85.,88.,p.y)*smoothstep(.52,.86,n.y));
        vec3 wall=strata(granite,p/vec3(24.,32.,24.),w)*(.46+.65*d.r+.21*s.y);
        wall*=.74+.41*vein;
-       vec3 meadowColor=texture2D(meadow,p.xz*.096+p.y*.018).rgb;
+       vec3 meadowColor=mix(texture2D(meadow,p.xz*.096+p.y*.018).rgb,
+                            strata(meadow,p/9.1,w),1.-smoothstep(.53,.88,n.y));
        steep=max(steep,(1.-smoothstep(1.3,5.2,p.y))*.85);
        meadowColor*=.57+.56*d.x+.17*s.g;
        vec3 alpine=mix(meadowColor*vec3(1.39,1.23,1.03),wall*vec3(.7,.72,.77),cliff);

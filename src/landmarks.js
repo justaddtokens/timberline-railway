@@ -1,9 +1,12 @@
+import {lampPost,flight} from './walkways.js'
+import {mine} from './mine.js'
 import {dress,noise} from './surfaces.js'
-import {boulder} from './wilderness.js'
+import {boulder,plant} from './wilderness.js'
 import {T,V,finish,batch,grid,box,cyl,ball,lump,arch,hip,beam,local,bake,rnd,range,pick,ink,wood,cream,red,teal,gold,min,max,PI,TAU,cos,sin,abs,sign} from './world.js'
 import {height,near,millRun,roadDist} from './land.js'
 import {byId,closest,stopList} from './routes.js'
 import {traveler} from './town.js'
+import {pedestrian} from './people.js'
 import {district} from './buildings.js'
 import {coat,halo,banner,pitched,drum} from './finishes.js'
 import {windowBay,lantern} from './shops.js'
@@ -80,7 +83,7 @@ export function iceCave(){
 }
 export function harbor(){
  // The raised quay and the station are parallel. No track touches a finger pier.
- box(0,1.56,156,66,4.1,16,0x957967)
+ coat('ashlar',0,1.56,156,66,4.1,16,0x957967)
  box(0,3.69,156,66,.24,16,0xe5c694)
  cafe(27.48,3.819,145.1)
  district('harbor',3.814)
@@ -104,13 +107,42 @@ export function harbor(){
    box(i*4,9.6,153.21,4.05,.31,3.9,i%2?teal:cream)
  }
  sign('LANTERN HARBOR',0,9.38,155.22,14.3,2.5,'#125a69','#fff3cd')
+ coat('ashlar',0,1.39,167.53,65.073,4.69,1.14,0x96877c)
+ coat('stone',0,3.578,167.58,65.244,.241,1.216,0xbc9a75)
  for(let j=-32;j<=32;j++){
-   box(j,3.93,165,.968,.34,7.19,j%2?0xc28349:0xdf9e5e)
+   coat('oak',j,3.93,165,.984,.34,7.19,j%2?0xb97f50:0xcf9b64)
    if(j%4===0)cyl(j,1.74,168,.34,5.8,wood)
  }
  for(let x of [-22,-5,12,28])for(let j=0;j<19;j++){
-   box(x,3.77,169+j,4.68,.46,.961,0xd99156)
-   if(j%4===0)for(let k of [-1,1])cyl(x+k*1.95,1.91,169+j,.34,5.25,wood)
+   const z=169+j
+   for(const dz of [-.246,.246])coat('oak',x,3.771,z+dz,4.68,.462,.472,j%3?0xba8052:0xc98f52)
+   if(j%4===0||j===18)for(const k of [-1,1]){
+     const u=x+k*1.968
+     const bottom=height(u,z)-.337
+     drum('oak',u,(4.889+bottom)/2,z,.292,4.889-bottom,0x744323,.284,10)
+     cyl(u,4.869,z,.315,.155,ink,.314,12)
+     for(let i=0;i<3;i++)cyl(u,4.253+.102*i,z,.321,.092,cream,.321,12)
+     if(j<16){
+       const bend=V(u,4.098,z+2)
+       for(const s of [-1,1])beam(V(u,4.436,z+(s+1)*2),bend,.078,.076,cream)
+     }
+     if(j===12||j===4){
+       cyl(x+k*2.438,2.993,z,.54,.25,ink,.54,16,0,PI/2)
+       cyl(x+k*2.579,2.993,z,.349,.061,0x523d32,.349,14,0,PI/2)
+     }
+   }
+   if(j===18){
+     for(const s of [-1,1])coat('oak',x+s*1.657,3.483,178,.297,.337,19.348,0x624336)
+     lampPost(x,4.011,187.036,1.97)
+     for(const dx of [.88,1.5]){
+       box(x+dx,2.26,187.57,.084,4.43,.097,ink)
+       box(x+dx,4.436,187.387,.09,.09,.45,ink)
+       box(x+dx,4.203,187.198,.09,.46,.09,ink)
+     }
+     for(let i=0;i<9;i++)cyl(x+1.19,.44+i*.42,187.624,.045,.685,ink,.045,8,0,PI/2)
+   }
+   if(j===2||j===3)drum('oak',x-1.018,4.691,z,.502,1.377,wood,.5,14)
+   if(j===8)pedestrian(x+.246,4.006,z,.618,j+Math.abs(x))
  }
  for(let j=0;j<24;j++){
    const x=(j%12-5.5)*4.13+range(-.56,.56)
@@ -128,7 +160,8 @@ export function harbor(){
    box(0,1.535,5.169,1.753,3.149,.207,teal)
    windowBay(0,2.022,5.295,.866,.949,cream,true)
    for(let s of [-1,1])lantern(s*1.697,2.215,4.69)
-   for(let j=0;j<7;j++)box(0,-.146-j*.351,5.447+j*.537,2.884,.621,.693,0xdbc2a2)
+   const grade=(u,v)=>height(52+u,186+v)-7.264
+   flight(V(0,0,5.276),V(0,grade(0,10.627),10.627),2.903,grade)
  })
  for(let k=0;k<18;k++)local(52,28.173,186,k*PI/9,()=>{
    box(0,.595,4.118,.103,1.232,.105,ink)
@@ -136,85 +169,39 @@ export function harbor(){
    box(0,.531,4.118,1.519,.072,.095,ink)
    if(k%3===0)halo(0,2.026,2.659,5.721)
  })
+ for(let j=0;j<70;j++){
+   const a=TAU*j/70,r=15.2+1.26*sin(j*5.613),x=52+r*cos(a),z=186+r*sin(a)
+   const y=height(x,z)
+   if(y< -1.21||near(x,z)<4.63)continue
+   boulder(x,y-.294,z,2.478,2.156+.8*cos(a*7),2.023,false,a)
+   if(j%3===2)plant(x-cos(a)*1.47,y+.41,z-sin(a)*1.47,1.396,10)
+ }
+ for(const y of [9.239,13.861,18.44,22.984,27.493])cyl(52,y,186,5.981-y*.109,.212,cream,5.943-y*.109,20)
  cyl(52,27.73,186,4.25,1,ink,4.25,20);drum('light',52,30.15,186,2.37,4,0xffe676)
  cyl(52,33.22,186,3.86,2.25,red,0,18)
  for(let j=0;j<8;j++)cyl(52+2.44*cos(j*PI/4),30.15,186+2.44*sin(j*PI/4),.14,4,ink)
  bake()
 }
-export function depots(){
- for(const s of stopList){
-  if(['Grand Central','Lantern Harbor','Dairy Lane','Royal Castle'].includes(s.name))continue
-  const p=s.edge.pos(s.s),d=s.edge.pos(s.s+1).sub(p)
-  let side=({'Pine Mill':-1,'Gem Mine':-1,'Snowdrop Inn':1,'Summit Cave':1,'Meadow Halt':1,'West Works':-1,'River Bend':-1,'Orchard Bay':1})[s.name]
-  const angle=Math.atan2(-d.z,d.x)
-  local(p.x,p.y,p.z,angle,()=>{
-   local(0,.11,4.38*side,side<0?PI:0,()=>{
-    box(0,-.53,0,14,.91,4.5,wood)
-    box(0,-.03,0,14,.25,4.5,cream)
-    box(0,.096,-2.11,13.9,.09,.22,gold)
-    for(let i of [-6,-2,2,6])box(i,-2.5,1,.47,5,.47,wood)
-    const shade=['Snowdrop Inn','Summit Cave'].includes(s.name)?0xf3f8ff:
-      s.type==='load'?red:teal
-    const timber=['Pine Mill','Snowdrop Inn','Meadow Halt'].includes(s.name)
-    const frame=timber?wood:teal
-    for(let x of [-6,6]){
-      box(x,2.32,1.61,.235,4.58,.235,frame)
-      box(x,.447,1.61,.435,.839,.418,cream)
-      beam(V(x,3.115,1.61),V(x,4.5,-.834),.159,.168,frame)
-      beam(V(x,3.087,1.61),V(x*.796,4.51,1.61),.143,.15,frame)
-      coat('light',x,3.304,1.419,.331,.441,.349,0xffdc8f)
-    }
-    local(0,4.604,.7,0,()=>pitched(shade===red?'clay':'slate',0,14.65,4.62,1.65,shade))
-    box(0,4.509,.695,14.55,.186,4.63,frame)
-    box(0,4.163,-1.533,6.229,1.107,.18,frame)
-    local(0,4.163,-1.636,PI,()=>banner(s.name.toUpperCase(),6.061,0,0,0,'#144454','#fff0c4'))
-    box(0,4.35,2.888,14.489,.218,.199,cream)
-    if(s.type==='load'&&['Passengers','Skiers'].includes(s.f.job[0]))for(let k=0;k<7;k++)traveler(k*1.57-4.71,.102,0,PI,'ski')
-    else for(let i=-2;i<=2;i++){
-      box(i*2.28,.72,0,1.95,1.18,1.78,0xc18044)
-      for(let j of [-1,1])box(2.28*i+j*.65,.71,0,.14,1.28,1.86,0x6b4233)
-      if(s.type==='unload')continue
-      if(s.f.id==='orchard')for(let j of [-.49,0,.49])ball(2.28*i+j,1.51,0,.58,.64,.65,red)
-      if(s.f.id==='mine')for(let j=-1;j<=1;j++){
-        const h=1.14+.27*cos(i+j*4.1),x=2.28*i+.45*j
-        cyl(x,1.74,0,.34,h,j%2?0x42aeb5:0x78d9e8,.29,6,0,-j*.22)
-        cyl(x+.107*j,1.74+.6*h,0,.29,.34,0x99f4fc,.018,6,0,-j*.22)
-      }
-      if(s.f.id==='mill')for(let j of [0,.52])box(2.28*i,1.54+j,0,2.07,.45,1.67,0xf5bd70)
-    }
-   })
-  })
- }
- bake()
-}
+export {depots} from './depots.js'
 export function outlands(){
- // Headframe, ore bins, winding house and a covered crystal loading bay.
- local(222,11.9,-51,-.07,()=>{
-   for(let i of [-1,1])for(let k of [-1,1]){
-     beam(V(i*4,-9,k*3.3),V(i*1.72,14,k*1.55),.59,.56,0x62432c)
-     beam(V(i*3.1,1,k*2.6),V(-i*2,11,k*1.8),.32,.32,0x885f3a)
-   }
-   for(const h of [2,6,11,14])coat('oak',0,h,0,8-h*.21,.48,6.4-h*.16,0x8d5932)
-   cyl(0,15.04,0,1.81,.42,ink,1.81,18,PI/2)
-   cyl(0,15.04,.27,1.44,.2,wood,1.44,18,PI/2)
-   for(const s of [-1,1]){
-     beam(V(-.29,16.77,s*.13),V(-12,5,s*.13),.087,.087,ink)
-     coat('oak',s*9,-1.7,0,9,13,7.3,0x9c633d)
-     local(s*9,4.73,0,0,()=>pitched('slate',0,10,8,2.9,0x784d39))
-     for(const j of [-1,1]){
-       windowBay(9*s+j*2.08,2.44,3.7,2.13,2.32,wood,true)
-       lantern(9*s+j*3.72,3.83,3.73)
-     }
-   }
-   for(let i=0;i<6;i++)coat('oak',0,-.25+i*.78,3.35,5.46,.735,.31,0x714628)
-   for(let k of [-1,1])beam(V(k*2.5,4,3.57),V(-k*2.5,0,3.57),.32,.3,0x452e22)
- })
+ mine()
  for(let i=0;i<7;i++)for(let j=0;j<5;j++){
    let x=164+i*5.9,z=82+j*5,y=height(x,z)
    if(y<1.5||near(x,z)<6)continue
-   cyl(x,y+1.5,z,.36,4,wood)
-   lump(x,y+4,z,5.13,4.92,5.13,0x71a438)
-   for(let a=0;a<9;a++)ball(x+2.12*cos(a*2.4),y+range(3.3,4.66),z+2.12*sin(a*2.4),.76,.76,.76,0xe43a23)
+   const h=5.69+.627*sin(i*12+j*7.1)
+   cyl(x,y+1.096,z,.237,2.521,0x513622,.149,10)
+   plant(x,y,z,h,3,.834)
+   for(let a=0;a<9;a++){
+     const dir=a*2.399+i*3.34,r=h*(.215+.083*cos(a*4.19))
+     const u=x+r*cos(dir),v=z+r*sin(dir),lift=range(.471,.718)*h
+     const start=V(x,y+1.61+.32*sin(a),z),end=V(u,y+lift,v)
+     beam(start,end,.088,.092,0x66402a)
+     for(const k of [-1,1]){
+       const px=u+.161*k,pz=v+.063*k,py=y+lift-.128*k
+       ball(px,py,pz,.301,.309,.311,(a+j)%4?0xda321c:0xf48b31)
+       lump(px+.062,py+.145,pz,.163,.065,.091,0x71862e,.42*a)
+     }
+   }
  }
  // Water runs right under the paddles and out toward the west coast.
  for(let i=0;i<64;i++){

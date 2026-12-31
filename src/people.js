@@ -65,7 +65,16 @@ function head(person,role){
    bun(0,.071,-.264,.241,.251,.229,locks)
    if(i%2)bun(0,-.081,-.221,.205,.314,.17,locks)
  }
- if(winter){
+ if(role==='miner'||role==='miller'){
+   const paint=role==='miner'?0xe29a24:0xa43f29
+   bun(0,.164,0,.574,.335,.561,paint)
+   cyl(0,.134,0,.293,.062,paint,.297,18)
+   bun(0,.113,.169,.512,.042,.361,paint)
+   if(role==='miner'){
+     cyl(0,.194,.271,.091,.107,ink,.091,12,PI/2)
+     cyl(0,.194,.334,.072,.02,ivory,.072,12,PI/2)
+   }
+ }else if(winter){
    bun(0,.184,0,.565,.328,.538,coat)
    cyl(0,.16,0,.288,.09,accent,.282,16)
    cyl(0,.217,0,.275,.022,ivory,.266,16)
@@ -102,6 +111,18 @@ function jacket(p,role){
  bun(0,.507,0,.515,.186,.421,coat)
  cyl(0,.594,0,.117,.145,p.tone,.108,10)
  cyl(0,.039,0,.252,.077,uniform?boot:coat,.251,12)
+ if(role==='miner'||role==='miller'){
+   const denim=role==='miner'?0x763c24:0x223c51
+   box(0,.232,.202,.345,.353,.085,denim)
+   cyl(0,.064,0,.259,.104,denim,.257,12)
+   for(const s of pair){
+     beam(V(.124*s,.359,.221),V(.165*s,.548,.127),.066,.064,denim)
+     bun(.13*s,.366,.244,.04,.04,.027,brass)
+   }
+   box(0,.239,.254,.186,.118,.027,0x516476)
+   cyl(0,.562,0,.233,.062,p.accent,.228,14)
+   return
+ }
  if(uniform||role==='castle'||i%3===0&&role!=='ski'){
    box(0,.44,.223,.135,.22,.019,ivory)
    for(const s of pair){
@@ -146,6 +167,7 @@ function satchel(x,y,z,i){
  box(x,y+.253,z,.132,.033,.041,boot)
 }
 function prop(p,role){
+ if(role==='miller'||role==='miner')return
  const i=p.index
  if(role==='ski'){
    for(const s of pair){
@@ -169,7 +191,7 @@ function prop(p,role){
 // The platform poses leave the track-facing edge of the platform clear.
 export function pedestrian(x,y,z,turn,index,role='traveler'){
  const p=outfit(index,role)
- const uniform=role==='rail',winter=role==='ski',read=index%4===2&&!uniform&&!winter
+ const uniform=role==='rail',winter=role==='ski',read=index%4===2&&['traveler','castle'].includes(role)
  local(x,y,z,turn,()=>{
    for(const s of pair){
      const foot=s*.126,dz=.044*s*sin(index*1.6)

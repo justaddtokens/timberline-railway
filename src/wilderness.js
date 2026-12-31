@@ -14,9 +14,9 @@ export const treeCutoff={value:0}
 
 // Two intersecting crowns with upward-biased normals, fixed in world space.
 // Cropped UVs keep the transparent gutters outside the adjacent foliage.
-export function plant(x,y,z,h,id,w=1){
- const tree=id<6,tile=id%6
- if(!plants[id]){
+export function plant(x,y,z,h,id,w=1,blossom=false){
+ const tree=id<6,tile=id%6,key=blossom?'blossom':id
+ if(!plants[key]){
    const geom=new T.PlaneGeometry(),uv=geom.attributes.uv
    for(let j=0;j<4;j++){
      const u=uv.getX(j),v=uv.getY(j)
@@ -24,15 +24,22 @@ export function plant(x,y,z,h,id,w=1){
      geom.attributes.normal.setXYZ(j,(u-.5)*.67,.91,.19)
    }
    const mat=new T.MeshLambertMaterial({map:texture(tree?'trees':'plants')??null,side:T.DoubleSide,alphaTest:tree?.345:.29})
+   mat.customProgramCacheKey=()=>blossom?'blossom':'vegetation'
    mat.onBeforeCompile=shader=>{
       shader.fragmentShader=shader.fragmentShader.replace('normal *= faceDirection;', '')
+      // Tint the autumn crown, keeping the trunk and dark branches visible.
+      if(blossom)shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+        vec3 leaf=diffuseColor.rgb;
+        float bloom=smoothstep(.0,.025,leaf.r-leaf.b)*smoothstep(.084,.19,vMapUv.y);
+        vec3 petals=mix(vec3(.23,.024,.062),vec3(1.,.67,.76),clamp(leaf.r*2.15,0.,1.));
+        diffuseColor.rgb=mix(leaf,petals,bloom);`)
       shader.uniforms.treeCutoff=treeCutoff
       shader.vertexShader='uniform float treeCutoff;\n'+shader.vertexShader.replace(
         '#include <project_vertex>',
         `#include <project_vertex>
          if(treeCutoff>0. && -(modelViewMatrix * instanceMatrix[3]).z < treeCutoff) gl_Position=vec4(2.,2.,2.,1.);`)
    }
-   plants[id]=finish(geom,mat)
+   plants[key]=finish(geom,mat)
  }
  const pine=id<3
  const tint=between(.73,1.19),rotation=random()*PI
@@ -41,7 +48,7 @@ export function plant(x,y,z,h,id,w=1){
  // Leave the headwater channel above Curtain Falls free of tree trunks.
  if(z< -94&&z> -119&&abs(x+22)<16.2&&y<61)return
  const base=y-h*(tree?.056:.127)
- for(let j=0;j<2;j++)batch(plants[id],tone,x,base+h*.5,z,width*(1-.12*j),h,1,rotation+PI*.5*j)
+ for(let j=0;j<2;j++)batch(plants[key],tone,x,base+h*.5,z,width*(1-.12*j),h,1,rotation+PI*.5*j)
 }
 export function boulder(x,y,z,w,h,l,red=false,angle=0){
  const surface=red?'rust':'stone',small=w<2.2
@@ -61,12 +68,12 @@ export function boulder(x,y,z,w,h,l,red=false,angle=0){
 
 const stops=stopList.map(s=>s.edge.pos(s.s))
 function skip(x,z,y){
- return y<.26||y>76||roadDist(x,z)<5||city(x,z)<1.055||
+ return (x>205&&x<239&&z>-57&&z<-39)||y<.26||y>76||roadDist(x,z)<5||city(x,z)<1.055||
   (x>-136&&x<-94&&z>-105&&z<-78)||(x< -189&&x> -236&&z>75&&z<114)||
   (abs(x)>12&&abs(x)<52&&z>60&&z<84)||hypot(x+86,z-103)<36||
   (abs(x)<6&&z>64&&z<150)||(abs(x)<39&&z>136)||
   (x>158&&x<202&&z>77&&z<111)||hypot(x+132,z-52)<30||
-  hypot(x+109,z+52)<18||hypot(x-4,z-125)<32||hypot(x-118,z-84)<11||
+  hypot(x+109,z+52)<18||hypot(x-4,z-125)<32||(hypot(x-118,z-84)<12||(abs(x-118)<7.42&&z>89&&z<109))||
   stops.some(p=>abs(p.x-x)<10&&abs(p.z-z)<9)
 }
 export function woods(){
@@ -143,6 +150,31 @@ export function woods(){
    }else if(patch>.42){
      plant(x,y,z,between(.42,1.36),forest&&random()<.47?9:random()<.2?11:10,1.38)
    }
+ }
+ // Sandstone talus lies on the exposed side of the mine approach.
+ for(let i=0;i<105;i++){
+   const x=between(202,244),z=between(-34.26,-21.31)
+   const y=height(x,z),d=near(x,z)
+   if(d<3.42||y<.67||noise(x*.183,z*.244)<.37)continue
+   const size=between(.55,2.818)
+   if(i%3===0)boulder(x,y-.147,z,size,size*.91,size*.848,true,x)
+   else if(i%8===1&&d>4.26)plant(x,y,z,between(2.528,4.339),6,.688)
+   else plant(x,y,z,between(.623,1.332),i%2?7:8,1.49)
+ }
+ // Break up the grassy basin under the mountain trestles and add
+ // clusters of low growth where rock meets the alpine walkway.
+ for(let i=0;i<214;i++){
+   const x=between(-122,-85),z=between(-85.9,-67.31)
+   const y=height(x,z),d=near(x,z)
+   const patch=noise(x*.131,z*.166)
+   if(y<1||d<2.69||patch<.374||z<-82&&x<-104)continue
+   const r=between(.48,2.292)
+   if(i%4===0&&d>3.18)boulder(x,y-.09,z,r*1.28,r*1.145,r*.92,false,x)
+   else plant(x,y,z,between(.558,1.419),i%3===1?11:9,1.56)
+ }
+ for(let i=0;i<31;i++){
+   const x=between(-113,-103),z=between(-80.84,-74.15)
+   if(near(x,z)>4.23&&noise(x*.25,z*.2)>.528)plant(x,height(x,z),z,between(2.1,4.71),i%3)
  }
  bake()
 }
