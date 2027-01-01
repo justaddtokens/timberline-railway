@@ -45,6 +45,11 @@ export function plant(x,y,z,h,id,w=1,blossom=false){
  const tint=between(.73,1.19),rotation=random()*PI
  tone.setRGB(pine?.83:1,1,pine?1.12:.96).multiplyScalar(tint)
  const width=h*w*(pine?between(.56,.83):1)
+ // A tree needs a ledge under its roots, not just one point on a crag.
+ if(tree&&z<-85&&y>30){
+   const dx=height(x+.7,z)-height(x-.7,z),dz=height(x,z+.7)-height(x,z-.7)
+   if(hypot(dx,dz)>2.65)return
+ }
  // Leave the headwater channel above Curtain Falls free of tree trunks.
  if(z< -94&&z> -119&&abs(x+22)<16.2&&y<61)return
  const base=y-h*(tree?.056:.127)

@@ -22,7 +22,10 @@ export function dragMotion(){
 export function adaptiveQuality(resize){
  const scales=[1,.85,.71]
  let level=0,elapsed=0,frames=0,slow=0,good=0,backoff=0
- function reset(){elapsed=frames=slow=good=0}
+ function reset(full=false){
+   elapsed=frames=slow=good=0
+   if(full)level=backoff=0
+ }
  return {
    get scale(){return scales[level]},
    reset,

@@ -57,6 +57,13 @@ try{
    await shot('coach',[1.4,3.1,5.55],[0,2.73,1.05],35,'2')
    await page.evaluate(()=>{const f=probe.forks.find(f=>f.id==='summit');train.cargo=f;frame(0)})
    await shot('skiers',[2.6,3.58,5.45],[.21,2.63,.37],34,'1')
+   // The clock is still at zero, with the balloon over the fields.
+   await page.evaluate(()=>{probe.place(4,true);frame(0)})
+   await shot('balloon',[-169,48,4],[-118,47,55])
+   await shot('basket',[-119,44.3,31],[-117,44.8,38],48)
+   await page.evaluate(()=>{document.getElementById('dusk').click();frame(0)})
+   await shot('balloon-dusk',[-126,60.5,5],[-112,51.5,38],51)
+   await page.evaluate(()=>{document.getElementById('dusk').click();frame(0)})
  }
  if(!process.argv.includes('--people')){
    await lookout(28,'roadside')

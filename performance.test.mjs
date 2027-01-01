@@ -84,6 +84,23 @@ try{
  assert.ok(result.far&&result.near)
  assert.equal(result.compiled,result.programs)
  assert.ok(result.island.tri>0&&result.island.tri<2000000)
+ const settings=await page.evaluate(()=>{
+   const menu=document.getElementById('quality'),counter=document.getElementById('fps')
+   const initial=[menu.value,counter.hidden]
+   const renderer=probe.renderer
+   const widths=['high','medium','low','auto'].map(mode=>{
+     menu.value=mode
+     menu.dispatchEvent(new Event('change'))
+     return [renderer.domElement.width,renderer.shadowMap.enabled]
+   })
+   document.getElementById('showFps').click()
+   renderer.render=()=>{}
+   for(let i=1;i<=60;i++)frame(32+i*1000/60)
+   return {initial,widths,label:counter.textContent}
+ })
+ assert.deepEqual(settings.initial,['auto',true])
+ assert.deepEqual(settings.widths,[[1280,true],[1062,true],[793,false],[1280,true]])
+ assert.equal(settings.label,'60 FPS')
  assert.deepEqual(errors,[])
  console.log('Passed loading, drag, adaptive resolution and detail checks. Island triangles:',result.island.tri)
 }finally{await browser.close()}

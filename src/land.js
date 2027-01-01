@@ -128,6 +128,15 @@ function raw(x,z){
    const t=smooth(-134,-129,x)*smooth(-110,-114,x)*smooth(-103,-99,z)*smooth(-86,-89,z)
    y=mix(y,24.3,t)
  }
+ // Build the downhill shoulder into the ground itself. Its crest overlaps
+ // the vault and its toe recedes behind the upper cable car approach.
+ if(x>-92&&x<-23&&z>-142&&z<-104){
+   const flank=smooth(-92,-73,x)*smooth(-23,-44,x)
+   const ribs=4*sin(x*.33+z*.12)+5*(noise(x*.18,z*.13)-.5)
+   const slope=max(0,z+132+.19*max(0,-x-56))
+   const shoulder=98+13*flank+ribs-slope*(.68+.074*slope)
+   y=mix(y,max(y,shoulder),flank*smooth(-142,-133,z)*smooth(-104,-112,z))
+ }
  // Clear the stone tunnel mouth, including the thickness of its arch.
  if(x>-48&&x<-12&&z<-126){
    const cut=hypot(x+32,(z+140)*.93)

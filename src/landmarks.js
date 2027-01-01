@@ -23,11 +23,16 @@ export function iceCave(){
    return [p.x,p.y-.3-.19*cos(u*PI*2),p.z+(u-.5)*16,0x9da7b4]
  },{},true),'peak')
  // A continuous hollow vault follows the climb. The windows at the ends are left open.
- for(let inner of [true,false])dress(grid(38,55,(u,v,i,j)=>{
+ for(let inner of [true,false]){
+ const vault=dress(grid(38,55,(u,v,i,j)=>{
   let t=-.58+u*(PI+1.16)
   let r=inner?7.75+.55*sin(i*46+j*9):11.98+1.7*cos(t*4+v*4)*sin(v*PI)+sin(v*PI)**.66*(7+7*noise(v*6,3*t))
-  return [...frame(v,r,t),inner?0x889cc4:0xffffff]
- },{},true),'peak')
+  const p=frame(v,r,t)
+  if(i===0||i===38)p[1]=min(p[1],height(p[0],p[2])-1.5)
+  return [...p,inner?0x889cc4:0xffffff]
+ },{},true),inner?'peak':'land')
+ vault.name=inner?'Summit Cave interior':'Summit Cave exterior'
+ }
  for(let end of [0,1]){
    dress(grid(46,3,(u,v)=>[...frame(end,7+v*5.32,-.58+u*(PI+1.16)),0xf2f1ed],{},true),'peak')
    const p=peak.pos(end?b:a)
@@ -71,14 +76,6 @@ export function iceCave(){
    }
   }
  }
- // Blend the downhill lip into a single craggy shoulder above the cableway.
- dress(grid(72,44,(u,v)=>{
-   const x=-32-48*u
-   const peak=103.8+12*sin(PI*u)+4*sin(14*u)+2*noise(14*u,3*v)
-   const z=-140+v*(19+7*sin(PI*u)+3*noise(9*u,2*v))
-   const y=peak-2*noise(u*34,v*13)-v*v*(29+8*noise(12*u,8*v))
-   return [x+1.7*sin(v*8)*sin(PI*u),y,z,0xe0d9c8]
- },{},true),'peak')
  bake()
 }
 export function harbor(){

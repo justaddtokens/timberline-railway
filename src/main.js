@@ -54,8 +54,9 @@ const paths={castle:'M3 3v4h4V3h3v4h4V3h3v4h4V3v18H3z M10 21v-5a2 2 0 0 1 4 0v5'
 paths.shop='M3 10v11h18V10 M2 10l2-7h16l2 7 M2 10q2 5 5 0q2 5 5 0q2 5 5 0q2 5 5 0 M9 21v-6h6v6'
 let renderer,sun,skyLight,scenery
 function detail(view){
- scenery(view,quality.scale)
- const scale=quality.scale*.52/Math.tan(view.fov*PI/360)
+ const detailScale=preset.detail??quality.scale
+ scenery(view,detailScale)
+ const scale=detailScale*.52/Math.tan(view.fov*PI/360)
  for(const train of trains)train.detail(view.position,scale)
  for(const car of motorcars)car.detail(view.position,scale)
 }
@@ -110,9 +111,7 @@ function setup(){
  scene.add(skyLight)
  sun=new T.DirectionalLight(0xffebc4,2.12)
  sun.position.set(-219,273,166);sun.castShadow=true
- let size=matchMedia('(pointer:coarse)').matches?2048:4096
- size=Math.min(size,renderer.capabilities.maxTextureSize)
- sun.shadow.mapSize.set(size,size)
+ graphicsSetup()
  Object.assign(sun.shadow.camera,{near:5,far:805,left:-321,right:321,top:297,bottom:-297})
  sun.shadow.normalBias=.07;sun.shadow.bias=-.000079;sun.shadow.radius=1.65
  scene.add(sun)
@@ -134,9 +133,50 @@ function startLift(id){
  lift[id==='up'?'down':'up']=0
 }
 const drag=dragMotion(),quality=adaptiveQuality(resolution)
+const presets={
+ auto:{hint:'Adjusts resolution and detail as you play.',shadows:matchMedia('(pointer:coarse)').matches?2048:4096},
+ high:{hint:'Full resolution, finer shadows and more distant detail.',scale:1,detail:1.5,shadows:4096},
+ medium:{hint:'Lower resolution with simpler scenery and softer shadows.',scale:.83,detail:.8,shadows:1536},
+ low:{hint:'Lightest setting. Simplifies scenery and turns off cast shadows.',scale:.62,detail:.6,shadows:0}
+}
+let preset=presets.auto,fpsStart=0,frames=0
+const fps=$('fps')
+function graphicsSetup(){
+ const menu=$('quality'),show=$('showFps')
+ try{
+   const mode=localStorage.getItem('timberline.graphics')
+   if(Object.hasOwn(presets,mode))menu.value=mode
+   show.checked=localStorage.getItem('timberline.fps')==='on'
+ }catch{}
+ function apply(){
+   preset=presets[menu.value]
+   $('qualityHint').textContent=preset.hint
+   const size=min(preset.shadows,renderer.capabilities.maxTextureSize)
+   if(sun.shadow.mapSize.x!==size){
+     sun.shadow.map?.dispose()
+     sun.shadow.map=null
+     sun.shadow.mapSize.set(size,size)
+   }
+   sun.castShadow=renderer.shadowMap.enabled=size>0
+   renderer.shadowMap.needsUpdate=true
+   quality.reset(true);resolution()
+ }
+ menu.onchange=()=>{
+   apply()
+   try{localStorage.setItem('timberline.graphics',menu.value)}catch{}
+ }
+ show.onchange=()=>{
+   fps.hidden=!show.checked
+   fps.textContent='— FPS'
+   fpsStart=frames=0
+   try{localStorage.setItem('timberline.fps',show.checked?'on':'off')}catch{}
+ }
+ fps.hidden=!show.checked
+ apply()
+}
 function resolution(){
  const ratio=min(window.devicePixelRatio||1,1.6,Math.sqrt(2350000/(innerWidth*innerHeight)))
- renderer.setDrawingBufferSize(innerWidth,innerHeight,ratio*quality.scale)
+ renderer.setDrawingBufferSize(innerWidth,innerHeight,ratio*(preset.scale??quality.scale))
 }
 function resize(){
  camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect<1?69:55
@@ -476,7 +516,7 @@ function controls(){
  })
  addEventListener('keyup',e=>keys.delete(e.code))
  addEventListener('blur',clearInputs)
- document.addEventListener('visibilitychange',()=>{last=0;quality.reset()})
+ document.addEventListener('visibilitychange',()=>{last=fpsStart=frames=0;quality.reset()})
  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY])}
  canvas.onlostpointercapture=e=>pointers.delete(e.pointerId)
  canvas.onpointermove=e=>{
@@ -520,7 +560,14 @@ function controls(){
  setTimeout(()=>$('tips').style.opacity='0',7500)
 }
 function draw(ts){
- if(last&&!document.hidden&&!document.querySelector('dialog[open]'))quality.sample((ts-last)*.001)
+ if(last&&preset===presets.auto&&!document.hidden&&!document.querySelector('dialog[open]'))quality.sample((ts-last)*.001)
+ if(!fps.hidden&&!document.hidden){
+   if(!fpsStart)fpsStart=ts
+   else if(++frames&&ts-fpsStart>=750){
+     fps.textContent=Math.round(1000*frames/(ts-fpsStart))+' FPS'
+     fpsStart=ts;frames=0
+   }
+ }
  dt=last&&!$('switchboard').open?min(.1,(ts-last)*.001):0;last=ts;time+=dt
  for(let fn of anim)fn(time,dt)
  royalFrame(time,trains[0],camera)

@@ -91,7 +91,14 @@ let cliffs=0
 const tri=new T.Triangle(),extent=new T.Box3(),gauge=new T.Box3()
 for(const obj of scene.children){
  const falls=obj.name.startsWith('Curtain Falls ')
- if(!falls&&!['mesa','peak'].includes(obj.material?.name))continue
+ const vault=obj.name.startsWith('Summit Cave ')
+ if(!falls&&!vault&&!['mesa','peak'].includes(obj.material?.name))continue
+ if(vault){
+   const v=obj.geometry.attributes.position
+   for(let i=0;i<v.count;i+=39)for(const j of [i,i+38]){
+     assert(v.getY(j)<height(v.getX(j),v.getZ(j)),obj.name+' edge above ground')
+   }
+ }
  // The shader displaces the falling water by up to .65 units horizontally.
  const padding=falls?1.04:.37
  const geom=obj.geometry,pos=geom.attributes.position,indices=geom.index.array

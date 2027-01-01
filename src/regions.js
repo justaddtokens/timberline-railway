@@ -1,4 +1,5 @@
 import {sailboats} from './sailboats.js'
+import {hotAirBalloon} from './balloon.js'
 import {mills} from './pine-mill.js'
 import {flight,landing,balcony,lampPost} from './walkways.js'
 import {castle} from './palace.js'
@@ -164,7 +165,7 @@ function alpine(){
  }
  const {lower:a,upper:b,offset,travel}=cable
  for(let p of [a,b]){
-   let h=height(p.x,p.z)
+   const h=Math.min(height(p.x,p.z-1.63),height(p.x,p.z+1.63))-.45
    const sections=Math.ceil((p.y-h)/4.8)
    for(const side of [-1,1]){
      const post=t=>V(p.x,h+(p.y-h)*t,p.z+side*(1.63-.87*t))
@@ -208,19 +209,7 @@ function keep(){
   tree(x,height(x,z),z,5.7+i%3,'leaf')
  }
  bake()
- const basket=new T.Group();scene.add(basket)
- box(0,0,0,2.56,2.42,2.66,0xb76b36);box(0,1.14,0,2.74,.34,2.82,wood)
- for(let u of [-1,1])for(let v of [-1,1])beam(V(1.2*u,1.3,1.2*v),V(2*u,6,2*v),.09,.09,ink)
- cyl(0,5.63,0,2.38,1.37,0x8a4636)
- for(let i=0;i<12;i++){
-   let a=TAU*i/12,k=i%2?red:0xffda59
-   ball(3.88*cos(a),13,3.88*sin(a),6.2,15,6.2,k)
- }
- ball(0,14.3,0,9.21,13.74,9.21,red)
- bake(basket,false);anim.push(t=>{
-  basket.position.set(-117+13*sin(t*.075),39+4*cos(t*.18),28+10*cos(t*.047))
-  basket.rotation.y=t*.08
- })
+ hotAirBalloon()
 }
 // Keep the seed sequence identical in the game and synchronous clearance tests.
 export const districts=[

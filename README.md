@@ -6,6 +6,8 @@ Ride a toy steam train around a 3D island. Choose a track at Grand Central, take
 
 [How to play](#one-train-three-regions) · [Build locally](#build-and-play) · [Try a first edit](#make-your-first-change) · [Share your version](#save-and-share-your-changes) · [Troubleshooting](QUESTIONS.md#setup-help)
 
+[Flight controls](#how-to-fly) · [Graphics and FPS](#how-to-change-graphics-quality)
+
 ## Start here
 
 | What do you want to do? | Start with this |
@@ -20,6 +22,33 @@ Ride a toy steam train around a 3D island. Choose a track at Grand Central, take
 | Code entirely in a browser | [Open a GitHub Codespace](#work-in-a-browser). |
 
 **GitHub's Download ZIP contains the editable project.** The playable HTML is generated when you build it. Opening `src/view.html` directly will only open a template.
+
+## How to fly
+
+You start in free flight above **Lantern Harbor**. Drag upward to look above the mountain, then hold **W** or push the touch stick forward to climb. Look down toward the boats and keep moving forward to descend. If you're riding, select **Leave train** or press **R** first.
+
+| Action | Mouse and keyboard | Touch |
+| --- | --- | --- |
+| Look around | Drag the scene or use the arrow keys | Drag the scene with one finger |
+| Fly forward or backward | Hold **W** or **S**, or scroll | Push the stick forward or back, or pinch to zoom |
+| Move sideways | Hold **A** or **D** | Push the stick left or right |
+| Rise without turning | **E**, **Page Up** or click **↑** | Tap or hold **↑** at the bottom right |
+| Descend without turning | **Q**, **Page Down** or click **↓** | Tap or hold **↓** at the bottom right |
+
+Hold **Shift** while flying for extra speed. To get your bearings, press **6** for Lantern Harbor or **0** for the whole island. You can also choose either view from **Places**.
+
+## How to change graphics quality
+
+Select **?** at the top right, then open the **Graphics settings** dropdown. Pick a level and close the menu with **×**. Changes take effect immediately.
+
+| Level | What changes |
+| --- | --- |
+| **Auto** (default) | Adjusts resolution and detail as you play. Start here if you're unsure. |
+| **High** | Keeps the highest available resolution, sharper shadows and more detail in the distance. |
+| **Medium** | Reduces resolution, shadow quality and distant detail for smoother movement. |
+| **Low** | Reduces resolution and detail further and turns off cast shadows. Try this if flying still feels choppy. |
+
+Turn on **Show FPS** in the same menu to see frames per second near the top right. To compare levels, fly over the same route and watch the number. The browser remembers both settings when local storage is available.
 
 ## Start with an AI assistant
 
@@ -295,10 +324,10 @@ In free flight, tap the yellow switch labels to change a route. You can also set
 
 ## Exploring
 
+See [how to fly](#how-to-fly) and [how to change graphics quality](#how-to-change-graphics-quality).
+
 - Open **Places** to choose one of 31 views, including the whole island. The arrows below the scene step through them. Use **Home** to return to Grand Central.
 - Pick **Ride behind the falls** in Places to route your train behind the waterfall. The camera turns toward the lake during the passage. Royal Castle, Summit Cave and Eagle Point also have ride shortcuts. The cave uses the forward camera automatically to keep the ceiling out of view.
-- Drag to look around. Hold **W** or push the touch stick forward to fly where you look. Aim up to climb or down to descend. **S** reverses and **A** and **D** move sideways. Hold **Shift** for extra speed. Scroll or pinch to move in the direction you're looking.
-- Tap or hold the **↑** and **↓** buttons at the bottom right to change height. **E** or **Page Up** takes you up. **Q** or **Page Down** takes you down. Press **6** to return to the opening harbor view.
 - **Ride train** and **R** board or leave the train. The bottom arrows cycle among three engine styles. Select the train name for cab or chase view.
 - **1–9** select destinations. **0** shows the island. **H** hides and restores the interface. **?** shows help.
 

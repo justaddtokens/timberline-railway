@@ -47,6 +47,12 @@ h1{font-size:25px;letter-spacing:-.75px;margin:0 0 15px;line-height:36px}
 #through{border-radius:15px;width:100%;background:#167985;color:#fff;margin-top:12px;padding:14px}
 #guide p{line-height:1.5;font-size:15px}
 #guide strong{color:#b83d21}
+#graphics{background:#f4eddc;padding:12px 16px;border-radius:15px;margin-bottom:9px}
+#graphics label{display:flex;align-items:center;justify-content:space-between;font-weight:800;gap:8px}
+#graphics select{font:inherit;color:var(--navy);background:var(--cream);border:1px solid #ccbfa4;border-radius:10px;padding:7px 10px}
+#graphics small{display:block;margin:6px 0 10px;line-height:1.4}
+#showFps{width:21px;height:21px;accent-color:#117c73;cursor:pointer}
+#fps{position:fixed;top:calc(max(var(--gap),env(safe-area-inset-top)) + 58px);right:var(--gap);color:white;background:#112e41d9;font:bold 13px monospace;border-radius:12px;padding:5px 10px;pointer-events:none}
 #effectsControl{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 12px;padding:12px 16px 6px;border-radius:15px;background:#f4eddc;font-weight:800}
 #effectsControl output{color:#116c65;font-variant-numeric:tabular-nums}
 #effectsVolume{grid-column:1/-1;display:block;width:100%;margin:0;height:34px;accent-color:#117c73;cursor:pointer}
@@ -219,8 +225,9 @@ body.riding #tips{display:none}
 <button id="ride"><svg><use href="#trainIcon"/></svg><span>Ride train</span></button>
 <button id="music" aria-label="Background music · Curious World" aria-pressed="true" aria-keyshortcuts="N" title="Mute music · Curious World (N)"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="notes"><path d="M9 17.5V6l11-3v12M9 10l11-3"/><ellipse cx="6" cy="17.5" rx="3" ry="2.5" fill="currentColor"/><ellipse cx="17" cy="15" rx="3" ry="2.5" fill="currentColor"/></g><path class="silent" d="m3 3 18 18" stroke-width="2.7"/></svg></button>
 <button id="sound" aria-label="Sound effects" aria-pressed="true" aria-keyshortcuts="V" title="Mute sound effects (V)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M16 8.5q3 3.5 0 7M19 5q6 7 0 14"/><path class="silent" d="m16 9 6 6m0-6-6 6"/></svg></button>
-<button id="help" aria-label="Controls">?</button>
+<button id="help" aria-label="Controls" title="Controls and graphics settings">?</button>
 </header>
+<span id="fps" hidden>— FPS</span>
 <div id="pins"><button class="pin" id="centralPin" hidden aria-controls="stationChoice" aria-label="Grand Central track switch"><svg viewBox="0 0 24 24"><path d="M12 21V3m0 13L3 7m0 5V7h5m4 9 9-9m0 5V7h-5M9 6l3-3 3 3"/></svg>Switch</button></div>
 <section id="stationChoice" aria-label="Grand Central switch" hidden>
  <button id="stationClose" aria-label="Close station switch">×</button>
@@ -254,6 +261,14 @@ body.riding #tips{display:none}
 <div id="jobs"></div></dialog>
 <dialog id="guide"><button class="close" aria-label="Close">×</button>
 <h1>Flight controls</h1>
+<div id="graphics">
+ <label>Graphics settings <select id="quality" aria-describedby="qualityHint">
+  <option value="auto">Auto</option><option value="high">High</option>
+  <option value="medium">Medium</option><option value="low">Low</option>
+ </select></label>
+ <small id="qualityHint"></small>
+ <label>Show FPS <input type="checkbox" id="showFps"></label>
+</div>
 <div id="effectsControl"><label for="effectsVolume">Sound effects</label><output for="effectsVolume"></output><input id="effectsVolume" type="range" min="0" max="100"></div>
 <p><strong>Curious World</strong> plays after your first tap or key press. Tap the music notes or press <strong>N</strong> to toggle the music. Use the speaker or <strong>V</strong> for sound effects. On a train, tap the gold horn or press <strong>F</strong> to blow the steam whistle.</p>
 <p><strong>Ride speed</strong> shows the current speed. Tap the gold 1× button to cycle up to 5× and back to 1×. Hold Shift and press 1–5 to pick a speed directly.</p>
