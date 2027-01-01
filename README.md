@@ -2,7 +2,7 @@
 
 Made for AI Game Dev Challenge #1. [Rules and prize details are on X.](https://x.com/justaddtokens/status/2138408194145935777)
 
-**[Play in your browser](https://timberline-railway.x-games.workers.dev/)** · [Questions about the game](QUESTIONS.md) · [Original GitHub project](https://github.com/justaddtokens/timberline-railway)
+**[Play in your browser](https://timberline-railway.x-games.workers.dev/)** · [Questions about the game](QUESTIONS.md) · [GitHub repository](https://github.com/justaddtokens/timberline-railway)
 
 Ride a toy steam train around a 3D island. Choose a track at Grand Central, take skiers to Snowdrop Inn or ride behind a waterfall. For a first ride, select **Ride train → Auto tour**. Use a mouse, keyboard or touch screen.
 
