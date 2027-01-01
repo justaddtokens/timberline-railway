@@ -29,7 +29,13 @@ const js=await build({define,entryPoints:['src/main.js'],bundle:true,write:false
 const page=fs.readFileSync('src/view.html','utf8')
  .replace('<!--POSTER-->',()=>fs.readFileSync('src/poster.svg','utf8'))
  .replace('<!--EXPRESS-->',()=>fs.readFileSync('src/express.svg','utf8'))
-const license=fs.readFileSync('node_modules/three/LICENSE','utf8')
+const license=[
+ 'Timberline Railway code',
+ fs.readFileSync('LICENSE','utf8'),
+ 'Separate media rights: https://github.com/justaddtokens/timberline-railway#license-and-remixing',
+ 'Three.js',
+ fs.readFileSync('node_modules/three/LICENSE','utf8')
+].join('\n')
 if(web){
  const script=asset('railway.js',Buffer.from('/*\n'+license+'*/\n'+js.outputFiles[0].text))
  const preload=Object.values(tiles).map(url=>'<link rel="preload" href="'+url+'" as="image" crossorigin>').join('\n')

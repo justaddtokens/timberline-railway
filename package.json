@@ -1,6 +1,7 @@
 {
   "name": "timberline-railway",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "test:terrain": "node build.mjs && node clearance.mjs && node terrain.test.mjs",

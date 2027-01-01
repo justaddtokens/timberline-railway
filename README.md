@@ -8,6 +8,8 @@ Ride a toy steam train around a 3D island. Choose a track at Grand Central, take
 
 [Flight controls](#how-to-fly) · [Graphics and FPS](#how-to-change-graphics-quality)
 
+[License and remixing](#license-and-remixing)
+
 ## Start here
 
 | What do you want to do? | Start with this |
@@ -49,6 +51,16 @@ Select **?** at the top right, then open the **Graphics settings** dropdown. Pic
 | **Low** | Reduces resolution and detail further and turns off cast shadows. Try this if flying still feels choppy. |
 
 Turn on **Show FPS** in the same menu to see frames per second near the top right. To compare levels, fly over the same route and watch the number. The browser remembers both settings when local storage is available.
+
+## License and remixing
+
+**Code.** Timberline Railway's original source code, build scripts, tests and accompanying documentation are available under the [MIT License](LICENSE), with the exceptions below. You can modify, share and sell your version. Keep the copyright and license notice with copies or substantial portions of the software. The build includes the project and Three.js notices automatically.
+
+**Prompts.** The two AI prompts in [Start with an AI assistant](#start-with-an-ai-assistant) and the opening AI prompt in [QUESTIONS.md](QUESTIONS.md#what-is-this) are licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). When sharing them, credit Matt, link to the source and license, and indicate any changes. For example, if you adapted a prompt, you can use this credit.
+
+> Adapted from the [Timberline Railway prompts](https://github.com/justaddtokens/timberline-railway) by Matt (@justaddtokens), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+**Media and dependencies.** These grants exclude the audio recordings in `src/sounds/`, the image files in `src/textures/` and standalone SVG artwork. Before distributing a build that includes them, confirm you have permission or replace them with assets you can share. This also applies to media embedded in the offline HTML. Third-party libraries retain their own licenses.
 
 ## Start with an AI assistant
 

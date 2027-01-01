@@ -8,7 +8,7 @@ Timberline Railway is a single-player 3D toy railway. Guide a steam train around
 
 **What should I try first?** Select **Ride train → Auto tour** to see all three regions. For a specific trip, open **Switches** and press **Play** beside **Milk**. Watch the wagon fill at Dairy Lane and empty at Grand Central.
 
-**Can I ask an AI about the game without installing it?** Yes. Give it the repository link or open the source folder in your editor. Try this prompt.
+**Can I ask an AI about the game without installing it?** Yes. Give it the repository link or open the source folder in your editor. Try this [CC BY 4.0 prompt](README.md#license-and-remixing).
 
 ```text
 Read QUESTIONS.md in https://github.com/justaddtokens/timberline-railway
