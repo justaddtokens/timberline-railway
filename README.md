@@ -1,18 +1,192 @@
 # Timberline Railway
 
-[Play Timberline Railway](https://timberline-railway.x-games.workers.dev/) in a browser with WebGL 2. The game works with a mouse, keyboard or touch controls.
+**[Play in your browser](https://timberline-railway.x-games.workers.dev/)** · [Questions about the game](QUESTIONS.md) · [Original GitHub project](https://github.com/justaddtokens/timberline-railway)
 
-## Build and publish
+Ride a toy steam train around a 3D island. Choose a track at Grand Central, take skiers to Snowdrop Inn or ride behind a waterfall. For a first ride, select **Ride train → Auto tour**. Use a mouse, keyboard or touch screen.
 
-Use Node.js 24 and run `npm ci` in the repository root.
+[How to play](#one-train-three-regions) · [Build locally](#build-and-play) · [Try a first edit](#make-your-first-change) · [Share your version](#save-and-share-your-changes) · [Troubleshooting](QUESTIONS.md#setup-help)
 
-- Run `npm run build` and double-click **Explore the Railway.html** for an offline copy.
-- Run `npm run build:web` to create the web edition in `dist/`. Serve this folder at the root of a static site. Textures, scripts and audio have content-based filenames for browser caching.
-- Run `npm run test:web` to start a temporary local server and test the web edition in Chrome.
-- To update the public site, sign in to the correct Cloudflare account with Wrangler and run `npm run deploy`. This rebuilds the site and publishes only `dist/` to the **timberline-railway** Worker. Pushing to GitHub alone does not publish.
-- After deployment, run `node web.test.mjs https://timberline-railway.x-games.workers.dev` to check the live site.
+## Start here
 
-The repository contains the source, original game assets and tests. References below to older HTML files, comparison galleries, preview recordings and ZIP archives describe the local development collection. Those files are excluded from version control.
+| What do you want to do? | Start with this |
+| --- | --- |
+| Play right now | [Open the game](https://timberline-railway.x-games.workers.dev/) in a browser with WebGL 2. No installation needed. |
+| Play offline | If you already have **Explore the Railway.html**, double-click it. To make one from source, [get a copy](#get-a-copy) and [build it](#build-and-play). |
+| Start from the article on X | [Give the link to a coding assistant](#start-with-an-ai-assistant). |
+| Understand the game before changing it | [Read the questions and answers](QUESTIONS.md) or [ask an assistant to give you a tour](#start-with-an-ai-assistant). |
+| Make your own version | **Recommended** — [fork the project](#fork-the-project) to save your changes on GitHub and stay connected to the original. |
+| Edit without GitHub | [Download and extract the source ZIP](#download-a-zip). You can [put it in a separate repository](#create-an-independent-repository) later. |
+| Explore the history using Git | [Clone the original](#clone-the-original). |
+| Code entirely in a browser | [Open a GitHub Codespace](#work-in-a-browser). |
+
+**GitHub's Download ZIP contains the editable project.** The playable HTML is generated when you build it. Opening `src/view.html` directly will only open a template.
+
+## Start with an AI assistant
+
+Coming from X? Copy either prompt into a coding assistant and replace the first line with the **article link**. You can also leave the direct GitHub link in place. If you plan to save changes on GitHub, [create a fork](#fork-the-project) first and paste **your fork's URL** instead.
+
+**Install it and let me play**
+
+```text
+https://github.com/justaddtokens/timberline-railway
+
+Set up Timberline Railway from this link. If it's an X article, find the
+Timberline Railway GitHub link in it. Show me which repo you found.
+Use my open project if it matches, otherwise clone into a new folder.
+Read README.md and package.json. Check for Node.js 24 and npm, install
+the project dependencies with npm ci, then run npm run build.
+Open Explore the Railway.html if you can, or tell me exactly where it is.
+Check that Summit Ridge loads and explain how to start my first ride.
+Keep everything local. Don't change the game, push or deploy anything.
+```
+
+**Get familiar with it first**
+
+```text
+https://github.com/justaddtokens/timberline-railway
+
+Find the Timberline Railway repo from this link. Read README.md,
+QUESTIONS.md and the relevant source files. Don't install or edit anything.
+Explain the game to me as a beginner. How many buildings and trains are
+there? Follow one delivery from the Switches button to unloading.
+Show me which files control each part, then wait for my questions.
+```
+
+If the assistant can't read X, paste the [direct GitHub URL](https://github.com/justaddtokens/timberline-railway). If it can't access GitHub, open your extracted project folder in a coding editor or share the relevant files in chat. To run the setup for you, an assistant needs access to files and a terminal. A chat-only assistant can walk you through the steps below.
+
+## Get a copy
+
+Choose **one** of these paths. A repository, often called a repo, is the project and its change history. A **fork** is your copy on GitHub. A **clone** is a working copy on your computer.
+
+### Fork the project
+
+1. Sign in to GitHub. Open [Timberline Railway](https://github.com/justaddtokens/timberline-railway), select **Fork**, choose your account and click **Create fork**.
+2. Check that the new page shows **your username** above the files.
+3. Install [GitHub Desktop](https://desktop.github.com/) on Windows or Mac and sign in. On **your fork**, choose **Code → Open with GitHub Desktop**, pick a folder and click **Clone**. If asked how you'll use the fork, choose **For my own purposes** for a personal remix.
+4. Open that folder in your editor and follow [Build and play](#build-and-play).
+
+If you're using an AI coding assistant, you can skip steps 3 and 4 and [give it your fork's URL](#start-with-an-ai-assistant).
+
+Prefer a terminal? For step 3, install [Git](https://git-scm.com/downloads) and run these commands in the folder where you keep projects. Replace `YOUR-USERNAME` with your GitHub username. If you renamed your fork, use the HTTPS URL from its **Code** menu.
+
+```sh
+git clone https://github.com/YOUR-USERNAME/timberline-railway.git my-railway
+cd my-railway
+```
+
+### Download a ZIP
+
+1. On the [project page](https://github.com/justaddtokens/timberline-railway), select **Code → Download ZIP**.
+2. Extract it using **Extract All** on Windows or double-click the ZIP on Mac.
+3. Open the extracted folder containing `package.json`, `build.mjs` and `src`. This is the project folder. Continue to [Build and play](#build-and-play).
+
+The ZIP is a snapshot without Git history. You can edit it locally and decide later whether to [create your own repo](#create-an-independent-repository).
+
+### Clone the original
+
+If you already use Git and want to explore the original history, run these commands. This copy points back to the original repo. [Fork first](#fork-the-project) if you want to push changes to your own GitHub account.
+
+```sh
+git clone https://github.com/justaddtokens/timberline-railway.git
+cd timberline-railway
+```
+
+## Build and play
+
+1. Install [Node.js 24](https://nodejs.org/en/download) with npm. Node runs the build tools. npm installs the libraries they use.
+2. In [VS Code](https://code.visualstudio.com/), select **File → Open Folder** and choose the folder containing `package.json`. Choose **Terminal → New Terminal**. A terminal is a window where you can type commands. You can also use any editor with a terminal open in that folder.
+3. Run each line below separately. The first two should print a version such as `v24.x.x` and an npm version number. The first install needs internet access.
+
+```sh
+node --version
+npm --version
+npm ci
+npm run build
+```
+
+4. Double-click **Explore the Railway.html** next to `package.json`. You should see **Summit Ridge**. Select **Ride train**, wait for Grand Central's track choices, then choose **Mountains**.
+
+You can now play offline with just that HTML file. Keep the project folder for editing. After changing source files, run `npm run build` and refresh the game. Run `npm ci` again if the dependencies change.
+
+### Make your first change
+
+Turn the red locomotive purple.
+
+1. In your copy of [src/rollingstock.js](src/rollingstock.js), find **Falls Express** near the top. Change only `paint:0xc62420` to `paint:0x7b3fc6` and save.
+2. Run `npm run build` and refresh the offline game.
+3. Press **C** for a close-up and choose **Canyon**. Once the train leaves the station, drag to see the purple boiler from the side. For a shortcut, add `#engines` after `.html` in the address bar, press **Enter** and reload the page.
+
+To undo it, restore `paint:0xc62420`, save and rebuild.
+
+You can also give your assistant this small assignment.
+
+```text
+Change only the Falls Express paint to purple. Keep the other trains,
+the coaches and the gameplay the same. Rebuild the offline game,
+show me the exact change and explain how I can undo it.
+```
+
+### Work in a browser
+
+If [GitHub Codespaces](https://docs.github.com/en/codespaces/developing-in-a-codespace/creating-a-codespace-for-a-repository) is available, open your fork and choose **Code → Codespaces**. Create a codespace on `main`. In its terminal, check `node --version` and use `nvm install 24` if needed in the default environment. Then run these commands.
+
+```sh
+npm ci
+npm run build:web
+python3 -m http.server 8000 --directory dist
+```
+
+Open port **8000** in the **Ports** tab and use **Open in Browser**. Keep the port private. Rebuild the web version in a second terminal after edits and refresh the preview. Press **Ctrl+C** to stop the server. Save and push your work, then stop the codespace to conserve your [usage allowance](https://docs.github.com/en/codespaces/overview).
+
+## Save and share your changes
+
+To share a playable copy, send **Explore the Railway.html** from your latest build or [host the web version](#put-your-version-online). To share your editable project, use one of the GitHub paths below.
+
+### Update your fork
+
+In GitHub Desktop, select your fork, review the changed files, write a short summary, click **Commit to main** and then **Push origin**. A commit saves a checkpoint locally. Pushing sends it to your repo on GitHub. A pull request is optional if you want to suggest a change to the original project.
+
+For the paint example, run `git remote -v` first and check that `origin` points to **your fork**. Then run these commands.
+
+```sh
+git add src/rollingstock.js
+git commit -m "Paint the Falls Express purple"
+git push
+```
+
+### Create an independent repository
+
+Use this path if you started from the **extracted ZIP** and want a new project with its own history.
+
+1. [Set up Git](https://docs.github.com/en/get-started/git-basics/set-up-git). On GitHub, [create an empty repository](https://github.com/new) called `my-railway`. Choose its visibility and leave the README, license and .gitignore options unchecked.
+2. From the extracted folder containing `package.json`, run these commands.
+
+```sh
+git init -b main
+git add .
+git status
+```
+
+3. Review the files before committing. Keep `.gitignore` and `package-lock.json`. Generated files such as `node_modules/`, `dist/` and the playable HTML should be absent. If any personal files or credentials appear, stop and remove them from the list before continuing.
+4. Replace `YOUR-USERNAME` with your account name and use your new repo's URL. Sign in to GitHub if prompted.
+
+```sh
+git commit -m "Start my railway"
+git remote add origin https://github.com/YOUR-USERNAME/my-railway.git
+git push -u origin main
+```
+
+Refresh your new GitHub page to see your files. See [GitHub's import guide](https://docs.github.com/en/migrations/importing-source-code/using-the-command-line-to-import-source-code/adding-locally-hosted-code-to-github) for more help.
+
+### Put your version online
+
+Pushing code to GitHub saves the source. To give friends a playable link, run `npm run build:web` and serve the **contents of `dist/`** at the root of a static site. Keep `index.html` and `assets/` together. The offline HTML is a separate build.
+
+For **Cloudflare Workers**, choose a new Worker name for your version in [wrangler.jsonc](wrangler.jsonc). Leave the assets directory set to `./dist`. [Sign in with Wrangler](https://developers.cloudflare.com/workers/wrangler/commands/general/#login) using `npx wrangler@4.177.0 login`, then check your account with `npx wrangler@4.177.0 whoami`. When you're ready to publish, `npm run deploy` rebuilds and uploads the site. Open the URL Wrangler prints and update the play links in your own README and QUESTIONS.md.
+
+To test locally with Chrome installed, run `npm run test:web`. It starts a temporary server, checks the assets and rides onto the mountain line. To test a deployed build, run `node web.test.mjs https://YOUR-WORKER.YOUR-SUBDOMAIN.workers.dev` with your actual URL.
+
+Need help? See [setup fixes](QUESTIONS.md#setup-help), [where to edit the game](QUESTIONS.md#where-do-i-make-changes) or the [test commands](#development).
 
 ## One train, three regions
 
@@ -42,7 +216,7 @@ Open **? → Sound effects** to change the volume of all effects independently o
 
 Listen for the wheels and exhaust changing pace, the switch lever locking, air brakes and cargo coupling at stops, and a double bell on delivery. In free flight, the passing train fades and pans as you fly. Try the moving gates and echoes at Royal Castle, then ride behind Curtain Falls.
 
-The game embeds the whistle and a 192 kbps stereo copy of the supplied recording in `src/sounds`. Web Audio blends the last second of reverb into the opening for each repeat. The other effects are built locally. Run `npm run test:sound` to rebuild and check playback. The prior local game is **Explore the Railway - Before Music.html**.
+The offline game embeds the whistle and a 192 kbps stereo copy of the recording in `src/sounds`. Web Audio blends the last second of reverb into the opening for each repeat. The other effects are built locally. Run `npm run test:sound` to rebuild and check playback.
 
 ## Steam engine styles
 
@@ -58,13 +232,11 @@ Append `#engines` to the game filename in your browser to start a scenic ride in
 
 The rotating wheelsets, connecting rods, cab and coaches are in `src/rollingstock.js`. The cargo, steam and movement are in `src/trains.js`. Each wheel turns according to the distance traveled and its radius. Crank pins drive a fixed-length connecting rod on each side. The engine detail is stylized to match the rest of the railway.
 
-The previous local build is **Explore the Railway - Before Locomotives.html**.
-
 ## Curtain Falls
 
 Choose **Places → Curtain Falls** for the view over the blue bridge, or append `#falls` to the filename in the browser. Select **Ride behind the falls** to route the train to the waterfall. The cab turns toward the water while keeping the track in view. Press **L** to try the same ride at dusk.
 
-The water curves over a rocky ledge and breaks into spray above the pool. In `src/water.js`, the drop follows a parabola so the foam accelerates on the way down. The cliff side of the water lets some light and the silhouette of the bridge through. Two short recordings in **previews** show Curtain Falls and the Royal Castle gate in motion. The previous local build is **Explore the Railway - Before Curtain Falls.html**.
+The water curves over a rocky ledge and breaks into spray above the pool. In `src/water.js`, the drop follows a parabola so the foam accelerates on the way down. The cliff side of the water lets some light and the silhouette of the bridge through.
 
 ## Windmill Lane and Royal Castle
 
@@ -72,11 +244,9 @@ The water curves over a rocky ledge and breaks into spray above the pool. In `sr
 - For a closer look, choose **Places → Castle Hall**. Try ringing the bells here, too. To deliver passengers, start the Royal Castle job from **Switches** and the train takes the castle branch.
 - Select **Places → Windmill Lane → Ride past the mill** to watch the moving sails from the train. Look for the sheep beside the barn. Press **L** to see the mill at dusk.
 
-Append `#castle`, `#hall` or `#windmill` to the game filename in your browser for a direct visit. The previous local build is **Explore the Railway - Before Castle and Mill.html**.
+Append `#castle`, `#hall` or `#windmill` to the game filename in your browser for a direct visit.
 
 ## Landscapes and farm deliveries
-
-Open **Railway Landscapes.html** to see the original screenshots beside the new in-game views. Select **Play this area** to open the featured destination. If you downloaded the ZIP, extract it first so the comparisons can find the images in **previews**. The game itself runs from the single **Explore the Railway.html** file.
 
 The game opens at Summit Ridge. Use **Places** to select one of the four delivery areas below. Each offers a delivery button above the location name. The train automatically takes the pickup track for the selected job.
 
@@ -89,7 +259,7 @@ The game opens at Summit Ridge. Use **Places** to select one of the four deliver
 
 Enter a suffix after the HTML filename in the address bar to open that view directly. Other daylight shortcuts include `#falls`, `#mine` and `#town`. Visiting a lookout during play moves the camera. Your train stays on its rails and continues any delivery. To rejoin it, press **R**.
 
-**Places → Sunflower Farm → Collect milk** starts the farm job. Select **Dairy Lane** at the switch to reach the new loading platform beside the barn. Golden Fields takes the main line past the pickup. The viewing camera turns toward the farm as the train collects the churns. The local copy of the previous game is **Explore the Railway - Before Sunflower Farm.html**. The camera can fly freely through scenery. The game uses a WebGL 2 graphics card for best performance. The forest can be demanding on older devices.
+**Places → Sunflower Farm → Collect milk** starts the farm job. Select **Dairy Lane** at the switch to reach the loading platform beside the barn. Golden Fields takes the main line past the pickup. The viewing camera turns toward the farm as the train collects the churns.
 
 ## Visit the buildings
 
@@ -104,9 +274,7 @@ Open **Places → Buildings**, then choose one of the ten close-up views. The bo
 
 For a direct dusk view, append `#bakery`, `#market`, `#books` or `#cafe` to the game's URL. The other dusk shortcuts are `#street`, `#gardens`, `#wharf` and `#inn`. Both `#farm` and `#homestead` open the farm by daylight. The older `#barn` shortcut now opens Windmill Lane by daylight. The six original deliveries use the same track network. The milk pickup sits on the farm branch.
 
-The four-shop build is preserved in **Explore the Railway - Four Shops.html** and **Railway with Shops.zip**. Open **Building Library/Viewer.html** to rotate, zoom and relight each of the 50 individual house and business models. The **Building Library** folder contains the GLB files and a CSV catalog. Stations and large landmarks belong to the world scene.
-
-The earlier expanded build is preserved in **Explore the Railway - Before Shops.html** and **Before Shops Source.zip**.
+After `npm run build`, open **Building Library/Viewer.html** to rotate, zoom and relight each of the 50 house and business models. To create individual 3D files and a CSV catalog, install Chrome and run `npm run export:buildings`. Stations and large landmarks belong to the world scene.
 
 ## Deliveries
 
@@ -127,7 +295,7 @@ In free flight, tap the yellow switch labels to change a route. You can also set
 
 ## Exploring
 
-- Open **Places** to choose one of 27 views, including the whole island. The arrows below the scene step through them. Use **Home** to return to Grand Central.
+- Open **Places** to choose one of 31 views, including the whole island. The arrows below the scene step through them. Use **Home** to return to Grand Central.
 - Pick **Ride behind the falls** in Places to route your train behind the waterfall. The camera turns toward the lake during the passage. Royal Castle, Summit Cave and Eagle Point also have ride shortcuts. The cave uses the forward camera automatically to keep the ceiling out of view.
 - Drag to look around. Fly with **W A S D** or the touch stick. Use **E** to rise, **Q** to descend, or the two height buttons. Hold **Shift** for extra speed. Scroll or pinch to move in the direction you're looking.
 - **Ride train** and **R** board or leave the train. The bottom arrows cycle among three engine styles. Select the train name for cab or chase view.
@@ -145,7 +313,7 @@ Four crossover tracks connect the three lines just beyond Grand Central. Each li
 - Run `npm run test:shops` to rebuild, check shop navigation and lighting, and capture close-up screenshots.
 - Run `npm run export:buildings` to write and verify all 50 GLBs and the CSV catalog in **Building Library**. The command `npm run build` also creates the standalone model viewer.
 - Run `npm run export:shops` with Chrome installed to generate the four reusable models in **Shop Models**. The script reloads the GLBs and verifies the bounds, triangle counts and number of textured surfaces.
-- Run `node check.mjs 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26` for screenshots of every destination.
+- Run `node check.mjs 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30` for screenshots of every destination.
 - Run `npm run test:royal` to check both ride shortcuts, moving gate clearance at all five speeds, bell controls, passenger pickup and the desktop and portrait views. The models and animations are in `src/palace.js` and `src/windmill.js`.
 - Run `npm run test:falls` to rebuild, check clearance against the waterfall and capture the lookout, pool, crest, cab, dusk and phone views in Chrome.
 - Run `npm run test:trains` to verify wheel rotation, linkage motion, train stops, loading, clearance and controls. It also captures each engine on desktop and in a portrait viewport.
