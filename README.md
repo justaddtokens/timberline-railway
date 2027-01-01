@@ -1,5 +1,7 @@
 # Timberline Railway
 
+Made for AI Game Dev Challenge #1. [Rules and prize details are on X.](https://x.com/justaddtokens/status/2138408194145935777)
+
 **[Play in your browser](https://timberline-railway.x-games.workers.dev/)** · [Questions about the game](QUESTIONS.md) · [Original GitHub project](https://github.com/justaddtokens/timberline-railway)
 
 Ride a toy steam train around a 3D island. Choose a track at Grand Central, take skiers to Snowdrop Inn or ride behind a waterfall. For a first ride, select **Ride train → Auto tour**. Use a mouse, keyboard or touch screen.
@@ -16,7 +18,7 @@ Ride a toy steam train around a 3D island. Choose a track at Grand Central, take
 | --- | --- |
 | Play right now | [Open the game](https://timberline-railway.x-games.workers.dev/) in a browser with WebGL 2. No installation needed. |
 | Play offline | [Download Timberline-Railway.html](https://github.com/justaddtokens/timberline-railway/releases/latest/download/Timberline-Railway.html) (34 MB). Double-click the downloaded file to play. No coding tools needed. |
-| Start from the article on X | [Give the link to a coding assistant](#start-with-an-ai-assistant). |
+| Start from the post on X | [Give the link to a coding assistant](#start-with-an-ai-assistant). |
 | Understand the game before changing it | [Read the questions and answers](QUESTIONS.md) or [ask an assistant to give you a tour](#start-with-an-ai-assistant). |
 | Make your own version | **Recommended** — [fork the project](#fork-the-project) to save your changes on GitHub and stay connected to the original. |
 | Edit without GitHub | [Download and extract the source ZIP](#download-a-zip). You can [put it in a separate repository](#create-an-independent-repository) later. |
@@ -64,14 +66,14 @@ Turn on **Show FPS** in the same menu to see frames per second near the top righ
 
 ## Start with an AI assistant
 
-Coming from X? Copy either prompt into a coding assistant and replace the first line with the **article link**. You can also leave the direct GitHub link in place. If you plan to save changes on GitHub, [create a fork](#fork-the-project) first and paste **your fork's URL** instead.
+Coming from X? Copy either prompt into a coding assistant and replace the first line with the **link to the post on X**. You can also leave the direct GitHub link in place. If you plan to save changes on GitHub, [create a fork](#fork-the-project) first and paste **your fork's URL** instead.
 
 **Install it and let me play**
 
 ```text
 https://github.com/justaddtokens/timberline-railway
 
-Set up Timberline Railway from this link. If it's an X article, find the
+Set up Timberline Railway from this link. If it's a post on X, find the
 Timberline Railway GitHub link in it. Show me which repo you found.
 Use my open project if it matches, otherwise clone into a new folder.
 Read README.md and package.json. Check for Node.js 24 and npm, install
