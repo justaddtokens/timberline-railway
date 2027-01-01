@@ -25,12 +25,15 @@ function audio(name){
 }
 const define={__WEB__:String(web),__LANDSCAPE__:JSON.stringify(tiles),__WHISTLE__:audio('whistle.mp3'),__MUSIC__:audio('curious-world.mp3')}
 const js=await build({define,entryPoints:['src/main.js'],bundle:true,write:false,format:'iife',target:'es2020',minify:true})
+// Keep the first paint independent of the game bundle, network and WebGL.
 const page=fs.readFileSync('src/view.html','utf8')
+ .replace('<!--POSTER-->',()=>fs.readFileSync('src/poster.svg','utf8'))
+ .replace('<!--EXPRESS-->',()=>fs.readFileSync('src/express.svg','utf8'))
 const license=fs.readFileSync('node_modules/three/LICENSE','utf8')
 if(web){
  const script=asset('railway.js',Buffer.from('/*\n'+license+'*/\n'+js.outputFiles[0].text))
  const preload=Object.values(tiles).map(url=>'<link rel="preload" href="'+url+'" as="image" crossorigin>').join('\n')
- output.set('index.html',page.replace('</head>','<link rel="icon" href="/favicon.svg">\n'+preload+'\n</head>').replace('<!--APP-->','<script defer src="'+script+'"></script>'))
+ output.set('index.html',page.replace('</head>','<link rel="icon" href="/favicon.svg">\n'+preload+'\n</head>').replace('<!--APP-->','<script defer src="'+script+'" onerror="document.getElementById(\'loadStage\').textContent=\'Could not load the game. Check your connection.\';document.getElementById(\'retry\').hidden=false"></script>'))
  output.set('_headers',fs.readFileSync('src/_headers'))
  output.set('favicon.svg',fs.readFileSync('src/favicon.svg'))
  // Only emit the game and its own media. Never publish the workspace.

@@ -5,6 +5,7 @@
   "scripts": {
     "test:terrain": "node build.mjs && node clearance.mjs && node terrain.test.mjs",
     "test:details": "node build.mjs && node detail.test.mjs",
+    "test:performance": "node build.mjs && node performance.test.mjs",
     "test:connected": "node build.mjs && node routes.test.mjs && node rollingstock.test.mjs && node clearance.mjs && node traffic.test.mjs && node connected.test.mjs",
     "test:speed": "node build.mjs && node speed.test.mjs && node traffic.test.mjs && node castle-ride.test.mjs && node falls.test.mjs checks/falls-5x passage",
     "test:sound": "node build.mjs && node sound.test.mjs && node castle-ride.test.mjs",

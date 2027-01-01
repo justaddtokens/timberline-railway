@@ -222,4 +222,12 @@ function keep(){
   basket.rotation.y=t*.08
  })
 }
-export function regions(){mills();windmill();canyon();port();blossom();alpine();woods();keep();outlands();depots();iceCave();sunflowerFarm()}
+// Keep the seed sequence identical in the game and synchronous clearance tests.
+export const districts=[
+ ['Carving Copper Canyon',()=>{mills();windmill();canyon()}],
+ ['Lighting Lantern Harbor',()=>{port();blossom();alpine()}],
+ ['Planting Redwood Glen',woods],
+ ['Raising the castle',()=>{keep();outlands();depots();iceCave()}],
+ ['Sowing Sunflower Farm',sunflowerFarm]
+]
+export function regions(){for(const [,build] of districts)build()}

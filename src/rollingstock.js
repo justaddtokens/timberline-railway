@@ -516,6 +516,36 @@ function suspension(){
    box(0,.412,1.239*s,1.183,.06,.057,iron)
  }
 }
+// At map scale keep the livery, cab, chimney and coach windows in one draw
+// per car. Running gear and passenger figures return in the closer views.
+const distantPaint=new T.MeshLambertMaterial({vertexColors:true})
+function distantCar(i,n){
+ const {paint,trim,accent,stack,coach}=fleet[i]
+ box(0,1.15,0,5.4,.56,2.38,iron)
+ for(const x of n?[-1.69,1.69]:[-1.87,-.28,1.31])axle(x,n?.6:.79,0,n?.54:.74,2.25,iron,8)
+ if(!n){
+   barrel(.46,2.436,0,.96,2.82,paint,10)
+   barrel(2.087,2.436,0,.96,.91,iron,10)
+   for(const x of [-.62,.83,1.62])barrel(x,2.436,0,.995,.071,trim,10)
+   box(-1.76,2.62,0,1.955,2.43,2.47,paint)
+   box(-1.76,3.12,0,1.48,.88,2.49,iron)
+   box(-1.76,3.98,0,2.36,.31,2.78,iron)
+   cyl(stack,3.94,0,.31,1.36,iron,.47,9)
+   cyl(stack,4.6,0,.49,.13,trim,.49,9)
+   cyl(0,3.58,0,.36,.64,trim,.28,9)
+   box(2.69,1.21,0,.38,.48,2.58,red)
+ }else if(n===1){
+   box(0,1.77,0,5.17,.74,2.48,0x966038)
+   box(0,2.14,0,5.21,.09,2.51,accent)
+ }else{
+   box(0,2.48,0,5.17,2.19,2.51,coach)
+   for(let j=-2;j<=2;j++)box(j*.98,2.78,0,.81,1.09,2.54,0x41535c)
+   box(0,2.14,0,5.17,.13,2.57,trim)
+   box(0,3.81,0,5.47,.48,2.78,iron)
+   if(!i)box(0,4.14,0,4.96,.27,1.26,iron)
+ }
+ return rigidPart(null,'Distant carriage',distantPaint)
+}
 export function rollingStock(i,count){
  const cars=[],motion=[]
  for(let n=0;n<count;n++){
@@ -529,5 +559,7 @@ export function rollingStock(i,count){
    motion.push(gear(g,i,n===0))
    cars.push(g)
  }
- return {cars,roll:distance=>{for(const drive of motion)drive(distance)}}
+ const distant=cars.map((_,n)=>distantCar(i,n))
+ for(const part of distant)part.visible=false
+ return {cars,distant,roll:distance=>{for(const drive of motion)drive(distance)}}
 }

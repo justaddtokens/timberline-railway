@@ -11,7 +11,7 @@ Ride a toy steam train around a 3D island. Choose a track at Grand Central, take
 | What do you want to do? | Start with this |
 | --- | --- |
 | Play right now | [Open the game](https://timberline-railway.x-games.workers.dev/) in a browser with WebGL 2. No installation needed. |
-| Play offline | If you already have **Explore the Railway.html**, double-click it. To make one from source, [get a copy](#get-a-copy) and [build it](#build-and-play). |
+| Play offline | [Download Timberline-Railway.html](https://github.com/justaddtokens/timberline-railway/releases/download/v1.0.0/Timberline-Railway.html) (34 MB). Double-click the downloaded file to play. No coding tools needed. |
 | Start from the article on X | [Give the link to a coding assistant](#start-with-an-ai-assistant). |
 | Understand the game before changing it | [Read the questions and answers](QUESTIONS.md) or [ask an assistant to give you a tour](#start-with-an-ai-assistant). |
 | Make your own version | **Recommended** — [fork the project](#fork-the-project) to save your changes on GitHub and stay connected to the original. |
@@ -36,7 +36,7 @@ Use my open project if it matches, otherwise clone into a new folder.
 Read README.md and package.json. Check for Node.js 24 and npm, install
 the project dependencies with npm ci, then run npm run build.
 Open Explore the Railway.html if you can, or tell me exactly where it is.
-Check that Summit Ridge loads and explain how to start my first ride.
+Check that Lantern Harbor loads and explain how to start my first ride.
 Keep everything local. Don't change the game, push or deploy anything.
 ```
 
@@ -104,7 +104,7 @@ npm ci
 npm run build
 ```
 
-4. Double-click **Explore the Railway.html** next to `package.json`. You should see **Summit Ridge**. Select **Ride train**, wait for Grand Central's track choices, then choose **Mountains**.
+4. Double-click **Explore the Railway.html** next to `package.json`. You should see **Lantern Harbor** across the water. Select **Ride train**, wait for Grand Central's track choices, then choose **Mountains**.
 
 You can now play offline with just that HTML file. Keep the project folder for editing. After changing source files, run `npm run build` and refresh the game. Run `npm ci` again if the dependencies change.
 
@@ -248,7 +248,7 @@ Append `#castle`, `#hall` or `#windmill` to the game filename in your browser fo
 
 ## Landscapes and farm deliveries
 
-The game opens at Summit Ridge. Use **Places** to select one of the four delivery areas below. Each offers a delivery button above the location name. The train automatically takes the pickup track for the selected job.
+The game opens in free flight over **Lantern Harbor**. Use **Places** to select one of the four delivery areas below. Each offers a delivery button above the location name. The train automatically takes the pickup track for the selected job.
 
 | View | Direct link suffix | Job | Route to choose |
 | --- | --- | --- | --- |
@@ -297,7 +297,8 @@ In free flight, tap the yellow switch labels to change a route. You can also set
 
 - Open **Places** to choose one of 31 views, including the whole island. The arrows below the scene step through them. Use **Home** to return to Grand Central.
 - Pick **Ride behind the falls** in Places to route your train behind the waterfall. The camera turns toward the lake during the passage. Royal Castle, Summit Cave and Eagle Point also have ride shortcuts. The cave uses the forward camera automatically to keep the ceiling out of view.
-- Drag to look around. Fly with **W A S D** or the touch stick. Use **E** to rise, **Q** to descend, or the two height buttons. Hold **Shift** for extra speed. Scroll or pinch to move in the direction you're looking.
+- Drag to look around. Fly with **W A S D** or the touch stick. Hold **Shift** for extra speed. Scroll or pinch to move in the direction you're looking.
+- Tap or hold the **↑** and **↓** buttons at the bottom right to change height. **E** or **Page Up** takes you up. **Q** or **Page Down** takes you down. Press **6** to return to the opening harbor view.
 - **Ride train** and **R** board or leave the train. The bottom arrows cycle among three engine styles. Select the train name for cab or chase view.
 - **1–9** select destinations. **0** shows the island. **H** hides and restores the interface. **?** shows help.
 
@@ -307,6 +308,7 @@ Four crossover tracks connect the three lines just beyond Grand Central. Each li
 
 - Install dependencies with `npm ci` using Node.js.
 - Run `npm run build` to bundle the source in `src` into the offline file.
+- Run `npm run test:performance` to check loading progress, camera smoothing, automatic resolution changes and distant scenery in Chrome.
 - Run `npm run test:connected` to check every departure and drive a continuous six-job trip in Chrome. The test also covers a missed pickup, a scenic diversion and changing the engine while passengers are aboard.
 - Run `npm run test:speed` to check the speed button, keyboard shortcuts, all six deliveries at 5×, road crossings, castle gates and Curtain Falls.
 - With Chrome installed, run `npm test` to rebuild, sample train clearance, simulate all twelve switch choices and road traffic, then exercise delivery controls and the desktop and touch layouts. Browser checks write screenshots to `checks`. The clearance test samples the train envelope against terrain, static instanced scenery and the arch, butte and tunnel meshes. It does not simulate train physics.

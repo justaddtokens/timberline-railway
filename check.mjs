@@ -17,6 +17,10 @@ const shot=async id=>{
 try{
  await page.goto(pathToFileURL('Explore the Railway.html').href+'#check',{timeout:60000})
  await page.waitForFunction(()=>window.probe!==undefined,undefined,{timeout:30000})
+ const opening=await page.evaluate(()=>probe.step())
+ assert.ok(opening.free&&opening.index===5&&opening.ride===-1,'Launch in free flight at Lantern Harbor')
+ assert.equal(await page.locator('.pin:visible').count(),0,'Opening view is clear of switch labels')
+ for(const id of ['up','down'])assert.ok(await page.isVisible('#'+id))
  const ids=process.argv.slice(2).filter(a=>/^\d+$/.test(a)).map(Number)
  if(process.argv.includes('shops')){
   await page.click('#places')
@@ -77,6 +81,8 @@ try{
  }else if(mobile){
   await shot('mobile')
   const start=await page.evaluate(()=>probe.camera.position.y)
+  await page.tap('#down')
+  await page.waitForFunction(a=>probe.camera.position.y<a-1,start)
   const lift=await page.locator('#up').boundingBox()
   await page.mouse.move(lift.x+20,lift.y+20);await page.mouse.down()
   await page.waitForFunction(a=>probe.camera.position.y>a+2,start)
@@ -96,7 +102,12 @@ try{
   await page.tap('#ride');await page.setViewportSize({width:390,height:844})
   await page.evaluate(()=>window.probe.place(0,true));await shot('portrait')
  }else{
-  await shot('town')
+  await shot('harbor')
+  await page.click('#up')
+  await page.waitForFunction(y=>probe.step().y>y+1,opening.y)
+  await page.keyboard.down('PageDown')
+  await page.waitForFunction(y=>probe.step().y<y-1,opening.y)
+  await page.keyboard.up('PageDown')
   await page.click('#places');await shot('menu')
   await page.click('#list button[data-place="1"]')
   await page.waitForFunction(()=>!probe.step().travel,undefined,{timeout:35000})
@@ -104,6 +115,7 @@ try{
   await shot('falls')
   await page.click('#splash')
   await shot('cab')
+  assert.equal(await page.isVisible('#lift'),false)
   await page.evaluate(()=>{let t=probe.trains[0];t.s=t.base.falls-4})
   await shot('passage')
   await page.click('#name');await shot('chase')

@@ -11,14 +11,17 @@ export function noise(x,y){
  return mix(mix(field[c+a],field[c+b],u),mix(field[d+a],field[d+b],u),v)
 }
 const maps={},styles=new Map()
-export async function loadLandscape(){
+export async function loadLandscape(onTile){
  const loader=new T.TextureLoader()
- await Promise.all(Object.entries(__LANDSCAPE__).map(async ([name,url])=>{
-   const map=await loader.loadAsync(url)
+ const tiles=Object.entries(__LANDSCAPE__)
+ let ready=0
+ await Promise.all(tiles.map(async ([name,url])=>{
+   const map=await loader.loadAsync(url).catch(()=>{throw new Error('Could not open '+name+'.png. Check the game files or your connection.')})
    map.colorSpace=T.SRGBColorSpace
    map.wrapS=map.wrapT=T.RepeatWrapping
    map.anisotropy=4
    maps[name]=map
+   onTile?.(++ready,tiles.length)
  }))
  maps.sky.anisotropy=1
  const n=512,data=new Uint8Array(n*n*4)

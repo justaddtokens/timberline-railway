@@ -49,6 +49,10 @@ After [building the game](README.md#build-and-play), open **Building Library/Vie
 
 **What is it made with?** JavaScript handles the game, Three.js draws the 3D scene through WebGL 2, and HTML and CSS provide the menus. Shader code controls effects such as moving water. Node.js and esbuild package the game. See [package.json](package.json) for versions and commands.
 
+**What does the loading bar measure?** It tracks steps such as opening the scenery files, building the island and preparing the graphics. [The loader](src/loading.js) draws the world behind the poster before the first trip so the browser has less work to do when you start looking around. Some steps take longer than others.
+
+**Why does the scenery change as I zoom out?** The game uses simpler shapes for distant objects and brings back small details as you fly closer. If frames repeatedly take too long, it also lowers the resolution of the 3D view while keeping the menus sharp. See [detail.js](src/detail.js) and [performance.js](src/performance.js).
+
 **How does the engine know where to turn?** Each track is a smooth curve. The game measures distance along it and checks your switch choice when the engine reaches a junction. Each coach follows the same path a little farther back. If you pass a turn before choosing a job, the train can come around again via Grand Central.
 
 **What happens when I select a delivery?** [dispatch.js](src/dispatch.js) sets the switches for the job. [routes.js](src/routes.js) moves the train, slows it at the pickup and changes its cargo. [trains.js](src/trains.js) shows that load on the wagon. At the destination the load disappears and the job gets a check mark.
@@ -90,7 +94,7 @@ Start with [a one-line paint change](README.md#make-your-first-change). Edit the
 | What happened? | What to try |
 | --- | --- |
 | The assistant can't open the X post. | Paste the [GitHub link](https://github.com/justaddtokens/timberline-railway) directly. If GitHub shows a 404, check the URL and whether your account has access. |
-| I downloaded a ZIP but can't find the game. | Extract it, open the folder with `package.json` and follow [Build and play](README.md#build-and-play). |
+| I downloaded a ZIP but can't find the game. | [Download the playable HTML](https://github.com/justaddtokens/timberline-railway/releases/download/v1.0.0/Timberline-Railway.html) and double-click it. The ZIP is for editing. To build it yourself, follow [Build and play](README.md#build-and-play). |
 | `node` or `npm` isn't recognized. | Install [Node.js 24](https://nodejs.org/en/download), reopen your editor and terminal, then run `node --version` and `npm --version`. |
 | Windows says it cannot run `npm.ps1`. | Open a **Command Prompt** terminal in the project folder or use `npm.cmd ci` and `npm.cmd run build` in PowerShell. |
 | npm can't find `package.json` or the lockfile. | Run `dir` on Windows or `ls` on Mac or Linux. Look for both `package.json` and `package-lock.json`. Open the folder containing both. |

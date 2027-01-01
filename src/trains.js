@@ -100,10 +100,18 @@ export function runTrains(){
     setStyle(i){
       this.style=(i+styles.length)%styles.length
       for(const [n,style] of styles.entries())for(const [j,part] of style.cars.entries()){
-        if(n===this.style)cars[j].add(part)
-        else part.removeFromParent()
+        if(n===this.style)cars[j].add(part,style.distant[j])
+        else cars[j].remove(part,style.distant[j])
       }
       styles[this.style].roll(distance)
+    },
+    detail(eye,scale){
+      const style=styles[this.style]
+      const far=eye.distanceTo(cars[2].position)>(style.distant[0].visible?147:170)*scale
+      for(let j=0;j<cars.length;j++){
+        style.distant[j].visible=far
+        style.cars[j].visible=!far
+      }
     }
   }
   let distance=0

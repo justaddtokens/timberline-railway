@@ -5,11 +5,14 @@ import {T,V,scene,anim,PI,TAU,cos,sin,atan2,hypot,clamp,mix,smooth,max,min,abs,b
 import {height,terrain,rails,lines} from './land.js'
 import {town} from './town.js'
 import {water} from './water.js'
-import {regions} from './regions.js'
+import {districts} from './regions.js'
 import {trains,runTrains,engineStarts} from './trains.js'
 import {treeCutoff} from './wilderness.js'
+import {adaptiveQuality,dragMotion} from './performance.js'
+import {landscapeDetail} from './detail.js'
+import {report,stage,warmUp,reveal,failure} from './loading.js'
 
-import {signals,roadworks} from './traffic.js'
+import {signals,roadworks,motorcars} from './traffic.js'
 import {forks,byId,resetTrain,closest,regions as routeNames} from './routes.js'
 import {dispatchFrame,dispatchSetup,rideChanged,choose,startVisit,startJob,setRideSpeed} from './dispatch.js'
 const $=id=>document.getElementById(id)
@@ -20,7 +23,7 @@ const places=[
  ['Summit Ridge','Skiers · Mountain line',[4.6,39,96],[-22,61,-128],'mount','#526da0'],
  ['Pine Mill','Logs & waterwheel',[-96,21.39,-25.15],[-109,11.1,-52],'tree','#19745e'],
  ['Golden Fields','Farms & windmill',[-181,40,9],[-129,27.14,58],'farm','#bf7e29'],
- ['Lantern Harbor','Boats & lighthouse',[26,46,250],[7,8.8,159],'boat','#276b90'],
+ ['Lantern Harbor','Boats & lighthouse',[-26.67,23.52,280.68],[-5.46,32.04,152.7],'boat','#276b90'],
  ['Blossom Hill','Pagoda & gardens',[143,43,127],[117,25,83],'flower','#bf4d70'],
  ['Copper Canyon','Crystals · Sandstone arch',[91,31,21],[141,15,-13],'mount','#b75627'],
  ['Royal Castle','Ride through the gates',[-25,51.7,155],[-86,38.35,103],'castle','#615592'],
@@ -49,7 +52,13 @@ const places=[
 ]
 const paths={castle:'M3 3v4h4V3h3v4h4V3h3v4h4V3v18H3z M10 21v-5a2 2 0 0 1 4 0v5',mount:'M1 20 9 4l5 9 3-6 6 13z M6 10l3 2 2-2',tree:'M12 2 5 11h3l-5 7h18l-5-7h3z M12 18v4',farm:'M7 21l2-9h6l2 9zM12 10l7-7m-7 7 7 7m-7-7L5 3m7 7-7 7',boat:'M2 16h20l-4 5H6z M12 2v11H4z M16 6v7h5z',flower:'M12 21v-7 M12 14C0 12 5 4 9 7c-1-7 7-7 6 0 4-3 9 5-3 7z M12 20l6-3',bridge:'M2 5v15M22 5v15M2 8h20M3 19c0-11 18-11 18 0'}
 paths.shop='M3 10v11h18V10 M2 10l2-7h16l2 7 M2 10q2 5 5 0q2 5 5 0q2 5 5 0q2 5 5 0 M9 21v-6h6v6'
-let renderer,sun,skyLight
+let renderer,sun,skyLight,scenery
+function detail(view){
+ scenery(view,quality.scale)
+ const scale=quality.scale*.52/Math.tan(view.fov*PI/360)
+ for(const train of trains)train.detail(view.position,scale)
+ for(const car of motorcars)car.detail(view.position,scale)
+}
 function lighting(evening){
  dusk.value=evening?1:0
  skyLight.intensity=evening?.96:1.17
@@ -62,7 +71,8 @@ function lighting(evening){
  $('dusk').textContent=evening?'☀ Daylight':'☾ Dusk'
 }
 function setup(){
- renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})
+ try{renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})}
+ catch{throw new Error('This railway needs WebGL 2. Enable hardware acceleration in your browser and retry.')}
  renderer.shadowMap.enabled=true
  renderer.shadowMap.type=T.PCFShadowMap
  renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true
@@ -106,34 +116,32 @@ function setup(){
  Object.assign(sun.shadow.camera,{near:5,far:805,left:-321,right:321,top:297,bottom:-297})
  sun.shadow.normalBias=.07;sun.shadow.bias=-.000079;sun.shadow.radius=1.65
  scene.add(sun)
- terrain();rails();water();town();regions();signals();runTrains();roadworks()
- // Omit subpixel undergrowth and small stones on distant hills. Keep trees
- // and larger rocks so each silhouette survives when the camera pulls back.
- const nearDetail=[]
- for(const m of scene.children){
-   if(!m.isInstancedMesh)continue
-   const plant=m.material.map===texture('plants')||m.material.map===texture('crops')
-   const pebble=m.geometry.type==='IcosahedronGeometry'&&m.geometry.parameters.detail===0
-   if(plant||pebble||['wild meadow','wheat'].includes(m.material.name)){
-     m.computeBoundingSphere()
-     nearDetail.push(m)
-   }
- }
- anim.push(()=>{
-   for(const m of nearDetail)m.visible=camera.position.distanceTo(m.boundingSphere.center)<m.boundingSphere.radius+135
- })
-
  resize()
 }
 let engineView=false
 let index=0,ride=-1,cab=false,free=false,trip=null,yaw=0,pitch=0,pan=0,tilt=0,zoom=0,time=0,last=0,dt=0
 const keys=new Set(),pointers=new Map(),velocity=V(),stick={x:0,z:0},rideNames=['Falls Express','Coastal Flyer','Alpine Freight']
 const pressed=k=>keys.has(k)?1:0
+const harbor=5
+let openingView=false
+const lift={up:0,down:0}
+// Short clicks can start and finish between frames. Give them a minimum
+// flight time, then let held buttons use the same motion as the keyboard.
+function startLift(id){
+ if(ride>=0)return
+ flight()
+ lift[id]=.105
+ lift[id==='up'?'down':'up']=0
+}
+const drag=dragMotion(),quality=adaptiveQuality(resolution)
+function resolution(){
+ const ratio=min(window.devicePixelRatio||1,1.6,Math.sqrt(2350000/(innerWidth*innerHeight)))
+ renderer.setDrawingBufferSize(innerWidth,innerHeight,ratio*quality.scale)
+}
 function resize(){
  camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect<1?69:55
  camera.updateProjectionMatrix()
- renderer.setPixelRatio(min(window.devicePixelRatio||1,1.6,Math.sqrt(2350000/(innerWidth*innerHeight))))
- renderer.setSize(innerWidth,innerHeight,false)
+ quality.reset();resolution()
 }
 const angleDiff=(a,b)=>Math.atan2(sin(a-b),cos(a-b))
 function refresh(){
@@ -157,7 +165,12 @@ function refresh(){
  for(let i=0;i<trains.length;i++)trains[i].smoke.visible=i!==ride||cab||engineView
  for(const b of $('list').children)b.classList.toggle('selected',!free&&!riding&&Number(b.dataset.place)===index)
 }
-function stop(){engineView=false;velocity.set(0,0,0);zoom=0;keys.clear();trip=null;stick.x=stick.z=0;$('thumb').style.transform='';pointers.clear()}
+function clearInputs(){
+ drag.clear();keys.clear();pointers.clear()
+ lift.up=lift.down=stick.x=stick.z=0
+ $('thumb').style.transform=''
+}
+function stop(){openingView=false;engineView=false;velocity.set(0,0,0);zoom=0;clearInputs();trip=null}
 function look(d){return [atan2(-d.x,-d.z),atan2(d.y,hypot(d.x,d.z))]}
 // Only explicit scenic launch links stage a passing train. Flying to a
 // lookout during play must never relocate a delivery already in motion.
@@ -191,7 +204,14 @@ function place(i,instant=false){
    // Back away along the ravine to keep both ends of the arch in view.
    to.set(62,42,-96)
  }
- if((index<26||index===29)&&camera.aspect<1.36&&!places[index][6]&&![1,3,7,10,13,25].includes(index)){
+ if(index===harbor){
+   // Keep the castle and the lighthouse in frame on narrow screens.
+   const narrow=clamp((camera.aspect<1?.91:1.26)/camera.aspect-1)
+   to.x-=20*narrow;to.z+=134*narrow;to.y+=12*narrow
+   target.x-=3*narrow;target.y+=12*narrow
+   // Leave the nearest boat above the location controls on short displays.
+   target.y-=7*clamp((540-innerHeight)/150)
+ }else if((index<26||index===29)&&camera.aspect<1.36&&!places[index][6]&&![1,3,7,10,13,25].includes(index)){
   let sc=clamp(1.23/camera.aspect,1,index===9?2.18:1.64)
   to.sub(target).multiplyScalar(sc).add(target)
  }
@@ -204,8 +224,15 @@ function place(i,instant=false){
  refresh()
 }
 function flight(){
+ openingView=false
  if(!trip&&ride<0&&free)return
+ if(ride>=0)drag.clear()
  engineView=false;free=true;ride=-1;trip=null;refresh()
+}
+function openHarbor(){
+ place(harbor,true)
+ flight()
+ openingView=true
 }
 function board(i){
  if(i<0){flight();return}
@@ -234,6 +261,7 @@ function cycle(j){
 }
 function showEngine(on){
  if(ride<0)board(0)
+ drag.clear()
  engineView=on;cab=false;pan=tilt=0
  refresh()
 }
@@ -340,7 +368,12 @@ function farmLighting(p){
 }
 function update(){
  treeCutoff.value=0
- let side=pressed('KeyD')-pressed('KeyA')+stick.x,fwd=pressed('KeyW')-pressed('KeyS')-stick.z,up=pressed('KeyE')-pressed('KeyQ')
+ drag.step(dt,orient)
+ let side=pressed('KeyD')-pressed('KeyA')+stick.x,fwd=pressed('KeyW')-pressed('KeyS')-stick.z
+ const rising=pressed('KeyE')||pressed('PageUp')||pressed('up')||lift.up>0
+ const falling=pressed('KeyQ')||pressed('PageDown')||pressed('down')||lift.down>0
+ const up=Number(rising)-Number(falling)
+ lift.up=max(0,lift.up-dt);lift.down=max(0,lift.down-dt)
  let ty=pressed('ArrowLeft')-pressed('ArrowRight'),tp=pressed('ArrowUp')-pressed('ArrowDown')
  if(ty||tp)orient(ty*dt*1.56,tp*dt*1.2)
  if((side||fwd||up||abs(zoom)>.1)&&ride<0)flight()
@@ -372,7 +405,9 @@ function update(){
  }
  farmLighting(p)
  camera.rotation.set(pitch,yaw,0,'YXZ')
- scene.fog.near=clamp(p.y*1.12,48,1400);scene.fog.far=max(488,scene.fog.near+382)
+ // Backing out over open water for a portrait view should not hide the town.
+ const offshore=max(0,p.z-280)
+ scene.fog.near=clamp(max(48+offshore,p.y*1.12),48,1400);scene.fog.far=max(488+offshore,scene.fog.near+382)
  dispatchFrame(camera,ride,free,index,trip)
 }
 function controls(){
@@ -401,7 +436,7 @@ function controls(){
  $('shops').onclick=()=>showShops(!dialog.classList.contains('shopsOnly'))
  $('places').onclick=()=>{stop();dialog.showModal();showShops(false)}
  $('engineCam').onclick=()=>showEngine(!engineView)
- $('name').onclick=()=>{if(ride>=0){engineView=false;cab=!cab;pan=tilt=0;refresh()}else $('places').click()}
+ $('name').onclick=()=>{if(ride>=0){drag.clear();engineView=false;cab=!cab;pan=tilt=0;refresh()}else $('places').click()}
  for(let d of document.querySelectorAll('dialog')){
   d.querySelector('.close').onclick=()=>d.close()
   d.addEventListener('click',e=>{const b=d.getBoundingClientRect();if(e.target===d&&(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom))d.close()})
@@ -418,9 +453,11 @@ function controls(){
  dispatchSetup(board)
  addEventListener('keydown',e=>{
   if(e.ctrlKey||e.altKey||e.metaKey||document.querySelector('dialog[open]'))return
-  if(e.code.startsWith('Arrow'))e.preventDefault()
+  if(e.code.startsWith('Arrow')||e.code==='PageUp'||e.code==='PageDown')e.preventDefault()
   keys.add(e.code)
   if(e.repeat)return
+  if(e.code==='KeyE'||e.code==='PageUp')startLift('up')
+  if(e.code==='KeyQ'||e.code==='PageDown')startLift('down')
   if(e.code==='Escape'){document.body.classList.remove('hidden');flight()}
   if(e.code==='KeyC')showEngine(!engineView)
   if(e.code==='KeyV')$('sound').click()
@@ -437,7 +474,8 @@ function controls(){
   else if(/^Digit[0-9]$/.test(e.code))place((Number(e.code.slice(-1))+9)%10)
  })
  addEventListener('keyup',e=>keys.delete(e.code))
- addEventListener('blur',()=>{keys.clear();pointers.clear();stick.x=stick.z=0;$('thumb').style.transform=''})
+ addEventListener('blur',clearInputs)
+ document.addEventListener('visibilitychange',()=>{last=0;quality.reset()})
  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY])}
  canvas.onlostpointercapture=e=>pointers.delete(e.pointerId)
  canvas.onpointermove=e=>{
@@ -447,7 +485,10 @@ function controls(){
   if(pointers.size===2&&ride<0){
    let other=[...pointers.values()].find(a=>a!==p)
    zoom+=(hypot(e.clientX-other[0],e.clientY-other[1])-hypot(p[0]-other[0],p[1]-other[1]))*max(10,camera.position.y)*.0048
-  }else if(dx||dy)orient(-dx*.0053,-dy*.0053)
+  }else if(dx||dy){
+   if(ride<0)flight()
+   drag.add(dx,dy,e.pointerType==='touch',innerHeight)
+  }
   p[0]=e.clientX;p[1]=e.clientY
  }
  canvas.addEventListener('wheel',e=>{e.preventDefault();if(ride<0)zoom-=clamp(e.deltaY,-160,160)*max(15,camera.position.y)*.0017},{passive:false})
@@ -460,14 +501,25 @@ function controls(){
  joy.onpointerdown=e=>{joy.setPointerCapture(e.pointerId);moveStick(e)}
  joy.onpointermove=e=>{if(joy.hasPointerCapture(e.pointerId))moveStick(e)}
  joy.onlostpointercapture=()=>{stick.x=stick.z=0;$('thumb').style.transform=''}
- for(let [id,key] of [['up','KeyE'],['down','KeyQ']]){
-  $(id).onpointerdown=e=>{$(id).setPointerCapture(e.pointerId);keys.add(key)}
-  $(id).onlostpointercapture=()=>keys.delete(key)
+ for(const id of ['up','down']){
+  const button=$(id)
+  button.onpointerdown=e=>{
+   if(e.button!==0)return
+   button.setPointerCapture(e.pointerId)
+   keys.add(id);startLift(id)
+  }
+  button.onpointerup=button.onpointercancel=button.onlostpointercapture=()=>keys.delete(id)
+  button.onclick=e=>{if(!e.detail)startLift(id)}
  }
- addEventListener('resize',()=>{resize();if(!free&&ride<0&&!trip)place(index,true)})
+ addEventListener('resize',()=>{
+   resize()
+   if(openingView)openHarbor()
+   else if(!free&&ride<0&&!trip)place(index,true)
+ })
  setTimeout(()=>$('tips').style.opacity='0',7500)
 }
-function step(ts){
+function draw(ts){
+ if(last&&!document.hidden&&!document.querySelector('dialog[open]'))quality.sample((ts-last)*.001)
  dt=last&&!$('switchboard').open?min(.1,(ts-last)*.001):0;last=ts;time+=dt
  for(let fn of anim)fn(time,dt)
  royalFrame(time,trains[0],camera)
@@ -476,25 +528,46 @@ function step(ts){
    $('splash').hidden=!visible
    if(visible&&$('splash').textContent!=='Ring the bells')$('splash').textContent='Ring the bells'
  }
- update();soundFrame(camera,trains,ride);renderer.render(scene,camera)
+ update();detail(camera);soundFrame(camera,trains,ride);renderer.render(scene,camera)
+}
+function step(ts){
+ draw(ts)
  requestAnimationFrame(step)
 }
 async function launch(){
  try{
- await loadLandscape()
- setup();controls()
+ await stage(3,'Unpacking the railway')
+ await loadLandscape((n,count)=>report(3+Math.round(22*n/count),'Unpacking the scenery'))
+ await stage(26,'Raising Summit Ridge')
+ setup();terrain()
+ await stage(36,'Laying the rails')
+ rails();water()
+ await stage(43,'Building Grand Central')
+ town()
+ for(const [i,[label,build]] of districts.entries()){
+   await stage(49+i*4,label);build()
+ }
+ await stage(70,'Coupling the coaches')
+ signals();runTrains();roadworks()
+ scenery=landscapeDetail()
+ await warmUp(renderer,detail)
+ resize();controls()
  const entry=places.findIndex(p=>p[6]&&'#'+p[6]===location.hash)
- const first=({ '#castle':8,'#hall':26,'#windmill':24,'#farm':23,'#forest':25,'#canyon':7,'#summit':2,'#mine':13,'#falls':1,'#town':0,'#mill':3,'#snowdrop':29,'#bridge':30,'#platform':27,'#crossing':28 })[location.hash]??(entry>=0?entry:2)
- lighting(entry>=0&&entry!==23&&entry!==24);place(first,true)
+ const first=({ '#castle':8,'#hall':26,'#windmill':24,'#farm':23,'#forest':25,'#canyon':7,'#summit':2,'#mine':13,'#falls':1,'#town':0,'#mill':3,'#snowdrop':29,'#bridge':30,'#platform':27,'#crossing':28 })[location.hash]??(entry>=0?entry:harbor)
+ lighting(entry>=0&&entry!==23&&entry!==24)
+ if(first===harbor)openHarbor()
+ else place(first,true)
  if(location.hash&&location.hash!=='#check'&&location.hash!=='#engines')scenicStart(first)
  if(location.hash==='#engines'){
    for(const t of trains){resetTrain(t,closest(t.base,...engineStarts[t.id]));t.scenic=7}
    showEngine(true)
  }
- step(0);$('load').hidden=true
+ draw(0)
+ await reveal(renderer)
+ requestAnimationFrame(step)
  if(!__WEB__&&location.hash==='#check')window.probe={
    place,board,trains,lines,camera,renderer,forks,choose,startJob,resetTrain,closest,step:()=>({time,index,ride,free,cab,engineView,y:camera.position.y,travel:!!trip,tri:renderer.info.render.triangles,calls:renderer.info.render.calls})
  }
-}catch(e){$('load').querySelector('span').textContent='The railway needs WebGL 2. Open this file in a browser with hardware acceleration enabled. '+e.message;throw e}
+}catch(e){failure(e);throw e}
 }
 launch()

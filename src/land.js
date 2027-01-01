@@ -1,4 +1,5 @@
 import {stationGround} from './depot-sites.js'
+import {distantGround} from './detail.js'
 import {riverBridge} from './river-bridge.js'
 import {pasture} from './farmground.js'
 import {noise,dress} from './surfaces.js'
@@ -147,7 +148,8 @@ export function terrain(){
  for(let z=-H;z<H;z++)for(let x=-H;x<H;x++)land[at(x,z)]=raw(x,z)
  // Bake broad ambient occlusion and variation into a neutral vertex tint.
  const shade=new T.Color()
- for(let tx=0;tx<10;tx++)for(let tz=0;tz<8;tz++)dress(grid(64,62,(u,v,i,j)=>{
+ for(let tx=0;tx<10;tx++)for(let tz=0;tz<8;tz++){
+  const tile=dress(grid(64,62,(u,v,i,j)=>{
    let x=i-320+tx*64,z=j-248+tz*62,y=ground(x,z)
    let occlusion=0
    for(const stride of [2,6,16]){
@@ -160,6 +162,8 @@ export function terrain(){
    shade.setRGB(1+warmth*.21,1,.98-warmth*.32).multiplyScalar(intensity)
    return [x,y,z,shade]
  },{},true),tx===2&&(tz===4||tz===5)?'farmland':tx>=1&&tx<=2&&tz>=4&&tz<=6?'pasture':tx===3&&tz>=4&&tz<=5?'windfield':'land')
+  tile.userData.distantGround=distantGround(tile.geometry,64,62)
+ }
 }
 export function rails(){
  for(const [index,{pos,len,owner}] of allTracks.entries()){

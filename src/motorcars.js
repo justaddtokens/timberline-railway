@@ -265,6 +265,20 @@ export function makeCar(i){
    part.scale.z=s
    g.add(part);wheels.push(part)
  }
+ const detailed=g.children.filter(part=>part.isGroup)
+ box(0,.723,0,4.11,.76,1.73,color)
+ box(-.24,1.383,0,2.48,.69,1.58,0x46606b)
+ box(-.24,1.778,0,2.57,.168,1.68,top)
+ if(i===4)box(-1.08,1.47,0,1.97,1.13,1.68,color)
+ for(const side of pair)cyl(side*axle,.392,0,.393,1.95,rubber,.393,8,PI/2)
+ const distant=assemble(g,'Distant motorcar',lacquer)
+ distant.visible=false
+ function detail(eye,scale){
+   const far=eye.distanceTo(g.position)>(distant.visible?89:105)*scale
+   if(far===distant.visible)return
+   distant.visible=far
+   for(const part of detailed)part.visible=!far
+ }
  function update(distance,steer,stopping){
    for(const w of wheels){
      w.rotation.z-=distance/radius
@@ -274,5 +288,5 @@ export function makeCar(i){
    brake.emissive.setHex(stopping?0xff2915:dusk.value?0xad160e:0x210000)
    frontLights.emissive.setHex(dusk.value?0xffedb0:0x20190d)
  }
- return {g,wheels,brake,update}
+ return {g,wheels,brake,update,detail}
 }

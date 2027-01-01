@@ -6,7 +6,7 @@
 <title>Timberline Railway · Explore</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;overflow:hidden;background:#9cdeef;color:#192f40;font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif;user-select:none;--red:#d94929;--navy:#18384b;--cream:#fffaf0;--shadow:0 3px 0 #16355029,0 5px 20px #17334733;--gap:clamp(12px,2.3vw,28px);--edge:max(env(safe-area-inset-bottom),var(--gap))}
-canvas{position:fixed;inset:0;display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
 button{font:inherit;font-size:15px;font-weight:800;border:0;background:var(--cream);color:var(--navy);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;touch-action:manipulation;transition:background .15s,transform .15s}
 button:hover{background:#fff}button:active{transform:translateY(2px)}button:focus-visible{outline:3px solid #ffb421;outline-offset:3px}
 svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.15;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -59,12 +59,39 @@ h1{font-size:25px;letter-spacing:-.75px;margin:0 0 15px;line-height:36px}
 #dusk[aria-pressed=true]{background:#ffda86;color:#18384b}
 @media(max-width:575px){#destinations h1{font-size:20px}#placeTools{position:static;margin:0 0 10px}#placeTools button{flex:1;font-size:14px}}
 @media(max-height:510px) and (min-width:600px){#placeTools{top:9px}}
-#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#fffaef;z-index:5;text-align:center;padding:2em;font-weight:700}
-#load svg{width:54px;height:54px;color:var(--red);margin-bottom:14px}
-#touch{display:none}#stick,#lift{position:fixed;bottom:var(--edge);touch-action:none}#stick{left:max(var(--gap),env(safe-area-inset-left));width:105px;height:105px;border:2px solid #fffa;background:#14324656;box-shadow:0 2px 10px #1233;border-radius:100%;display:grid;place-items:center}
+#load{position:fixed;inset:0;overflow:hidden;background:#102f40;z-index:5;color:#fff5d8;font-weight:700}
+#load svg{display:block;position:absolute;stroke:none;fill:inherit;left:50%;transform:translateX(-50%);pointer-events:none}
+#load #poster{width:max(100%,132vh);height:100%;top:0}
+#load #express{width:min(140vh,99vw);bottom:33.5%;height:auto;overflow:visible}
+#load #masthead{top:5%;width:min(91vw,91vh);height:auto}
+#loadInfo{position:absolute;left:50%;transform:translateX(-50%);bottom:max(6%,env(safe-area-inset-bottom));width:min(79%,460px)}
+#loadLabel{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:clamp(14px,2.2vh,19px);margin-bottom:12px;letter-spacing:.01em}
+#loadPercent{font-variant-numeric:tabular-nums;color:#ffce66;font-weight:900}
+#loadTrack{border-radius:8px;height:10px;box-shadow:0 0 0 2px #0b2330,inset 0 2px 0 #0d2834;background:#43606b}
+#loadTrack:before{content:"";display:block;width:var(--loaded,0%);height:100%;border-radius:8px;background:linear-gradient(90deg,#ed762f,#ffd16a);box-shadow:inset 0 2px #ffebb366}
+#retry{border-radius:22px;padding:9px 18px;margin:auto}
+#load.failed #loadInfo,#loadInfo:has(#retry:not([hidden])){background:#102f40;padding:20px;border-radius:20px;bottom:3%;text-align:center}
+#loadInfo:has(#retry:not([hidden])) :is(#loadTrack,#loadPercent){display:none}
+#load .puff{animation:puff 2.8s linear infinite;transform-box:fill-box;transform-origin:center}
+#load .puff:nth-child(2){animation-delay:-.7s}
+#load .puff:nth-child(3){animation-delay:-1.4s}
+#load .puff:nth-child(4){animation-delay:-2.1s}
+@keyframes puff{0%{opacity:0;transform:translate(0,0) scale(.36)}15%{opacity:.95}58%{opacity:.82}100%{opacity:0;transform:translate(-268px,-102px) scale(1.6)}}
+@media(prefers-reduced-motion:reduce){#load .puff{animation:none}}
+@media(max-aspect-ratio:4/5){
+ #load #express{width:145vw;left:29%}
+ #load #masthead{top:10%;width:96%}
+ #load #poster{width:max(154%,100vh)}
+ #poster circle{transform:translate(1380px) scaleX(1.85) translate(-1510px)}
+}
+@media(max-aspect-ratio:3/2){#flock{transform:translate(-90px,88px)}}
+@media(min-aspect-ratio:5/2){#poster circle{transform:translate(1510px) scaleX(.62) translate(-1510px)}}
+@media(max-height:530px){#loadInfo{width:min(60%,365px);bottom:max(3.8%,env(safe-area-inset-bottom))}#loadLabel{font-size:13px;margin-bottom:7px}#loadTrack{height:7px}}
+#stick,#lift{position:fixed;bottom:var(--edge);touch-action:none}#stick{left:max(var(--gap),env(safe-area-inset-left));width:105px;height:105px;border:2px solid #fffa;background:#14324656;box-shadow:0 2px 10px #1233;border-radius:100%;display:none;place-items:center}
 #thumb{width:42px;height:42px;border-radius:50%;background:#fffaf0e8;box-shadow:var(--shadow);pointer-events:none}
 #lift{right:max(var(--gap),env(safe-area-inset-right));display:grid;gap:8px}#lift button{width:49px;height:49px;border-radius:50%;box-shadow:var(--shadow);touch-action:none}
-@media(pointer:coarse){#touch{display:block}#tips{display:none}}
+#lift button:active{background:#ffdf8d}
+@media(any-pointer:coarse){#stick{display:grid}#tips{display:none}}
 @media(max-width:900px){#tips{display:none}}
 @media(max-width:750px),(max-height:510px){
 header button{height:43px;padding:0 13px;font-size:14px;gap:6px}#help,#sound,#music{width:43px}
@@ -157,9 +184,34 @@ body.riding #tips{display:none}
 <symbol id="mapIcon" viewBox="0 0 24 24"><path d="m2 6 6-3 8 3 6-3v15l-6 3-8-3-6 3zM8 3v15m8-12v15"/></symbol>
 <symbol id="waveIcon" viewBox="0 0 24 24"><path d="M3 3h8q6 0 6 6v6M3 7h5q4 0 4 5v3M3 11h2q2 0 2 4M2 19q2 2 5 0t5 0 5 0 5 0"/></symbol>
 </defs></svg>
-<div id="load"><svg><use href="#trainIcon"/></svg><span>Preparing the railway…</span></div>
+<div id="load" aria-label="Loading Timberline Railway">
+<!--POSTER-->
+<svg id="masthead" aria-hidden="true" viewBox="0 0 920 260">
+ <g fill="#194454">
+  <path d="M460 0l6 15 17 1-13 11 4 17-14-9-14 9 4-17-13-11 17-1z" fill="#b9432b"/>
+  <path id="wing" d="M333 13h93l9 7h-77zm27 13h70l-3 5h-47zm25 10h42l-1 4h-26z"/>
+  <use href="#wing" transform="translate(920) scale(-1 1)"/>
+ </g>
+ <g text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="112" letter-spacing="1" stroke-linejoin="round">
+  <text id="railTitle" x="460" y="153" textLength="846" lengthAdjust="spacingAndGlyphs" fill="#143b4c" stroke="#143b4c" stroke-width="4" paint-order="stroke">TIMBERLINE</text>
+  <use href="#railTitle" y="6" style="filter:brightness(0) invert(1)" opacity=".82"/>
+  <use href="#railTitle"/>
+ </g>
+ <g fill="#ae3929">
+  <text x="468" y="224" text-anchor="middle" letter-spacing="16" font-size="51" font-weight="950" font-family="system-ui,sans-serif">RAILWAY</text>
+  <path id="rules" d="M112 202h134v5H112zm35 11h99v3h-99zM268 198l9 10-9 10-9-10z"/>
+  <use href="#rules" transform="translate(920) scale(-1 1)"/>
+ </g>
+</svg>
+<!--EXPRESS-->
+<div id="loadInfo">
+ <div id="loadLabel"><span id="loadStage" role="status">Preparing the railway</span><span id="loadPercent" aria-hidden="true">0%</span></div>
+ <div id="loadTrack" role="progressbar" aria-label="Loading the railway" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+ <button id="retry" hidden onclick="location.reload()">Try again</button>
+</div>
+</div>
 <canvas id="view" aria-label="Fly around Timberline Railway. Press the question mark for controls."></canvas>
-<div id="interface">
+<div id="interface" inert>
 <header>
 <button id="places"><svg><use href="#mapIcon"/></svg>Places</button>
 <button id="routing"><svg viewBox="0 0 24 24"><path d="M12 21v-6c0-6-7-5-7-11m7 11c0-6 7-5 7-11M2 6l3-3 3 3m8 0 3-3 3 3"/></svg>Switches</button>
@@ -176,8 +228,14 @@ body.riding #tips{display:none}
  <div id="stationTracks"></div>
 </section>
 <div id="goal" hidden><button id="goalCancel" aria-label="Leave job">×</button><b id="goalTitle"></b><small id="detail"></small><div id="answers"></div></div>
-<div id="tips"><kbd>W A S D</kbd> Fly &nbsp; <kbd>Q E</kbd> Height<br>Drag to look &nbsp; · &nbsp; Scroll to fly</div>
-<div id="touch"><div id="stick"><div id="thumb"></div></div><div id="lift"><button aria-label="Ascend" id="up"><svg viewBox="0 0 24 24"><path d="m5 14 7-7 7 7"/></svg></button><button aria-label="Descend" id="down"><svg viewBox="0 0 24 24"><path d="m5 10 7 7 7-7"/></svg></button></div></div>
+<div id="tips"><kbd>W A S D</kbd> Fly &nbsp; <kbd>E</kbd> Up &nbsp; <kbd>Q</kbd> Down<br>Drag to look &nbsp; · &nbsp; Scroll to fly</div>
+<div id="touch">
+ <div id="stick"><div id="thumb"></div></div>
+ <div id="lift" role="group" aria-label="Flight height">
+  <button aria-label="Fly up" title="Fly up (E or Page Up)" aria-keyshortcuts="E PageUp" id="up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 7-7 7 7M12 5v15"/></svg></button>
+  <button aria-label="Fly down" title="Fly down (Q or Page Down)" aria-keyshortcuts="Q PageDown" id="down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 7 7 7-7M12 19V4"/></svg></button>
+ </div>
+</div>
 <div id="locator">
  <button id="prev" aria-label="Previous place"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
  <button id="name"><small></small><b></b></button>
@@ -203,7 +261,7 @@ body.riding #tips{display:none}
 <p><strong>Switches</strong> lets you set your next departure ahead of time. For the highest peak, choose Mountains and keep Summit Cave selected.</p>
 <p><strong>Play</strong> routes your train from its current location to a job. It stops to load and unload automatically. You can also change tracks by tapping a yellow switch beside the rails.</p>
 <p><strong>Fly</strong> with W A S D or the touch stick. Drag the scenery to look around. Hold Shift for faster flight. Arrow keys turn the camera.</p>
-<p><strong>Go higher or lower</strong> with E and Q or the up and down buttons. Scroll or pinch to move where you’re looking.</p>
+<p><strong>Fly up or down</strong> with the arrows at the bottom right. Tap for a small step or hold to keep moving. Use <strong>E</strong> or Page Up to rise and <strong>Q</strong> or Page Down to descend. Scroll or pinch to move where you’re looking.</p>
 <p>Choose <strong>Royal Castle</strong> to ride through the great hall. Press <strong>B</strong> or tap <strong>Ring the bells</strong> inside. Visit <strong>Windmill Lane</strong> for a ride beside the wheat fields.</p>
 <p><strong>Places</strong> takes you to any landmark. The bottom arrows cycle through views. Press 1–9 or 0 for a shortcut. Home returns to the station.</p>
 <p><strong>Ride train</strong> follows the engine. Tap the train name to switch between the cab and chase camera. The arrows change your engine’s appearance and keep you on the same track. For an engine close-up, press <strong>C</strong> or tap the camera icon. Drag to orbit on open track. Press R to board or leave.</p>
