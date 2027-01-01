@@ -94,7 +94,7 @@ Start with [a one-line paint change](README.md#make-your-first-change). Edit the
 | What happened? | What to try |
 | --- | --- |
 | The assistant can't open the X post. | Paste the [GitHub link](https://github.com/justaddtokens/timberline-railway) directly. If GitHub shows a 404, check the URL and whether your account has access. |
-| I downloaded a ZIP but can't find the game. | [Download the playable HTML](https://github.com/justaddtokens/timberline-railway/releases/download/v1.0.0/Timberline-Railway.html) and double-click it. The ZIP is for editing. To build it yourself, follow [Build and play](README.md#build-and-play). |
+| I downloaded a ZIP but can't find the game. | [Download the playable HTML](https://github.com/justaddtokens/timberline-railway/releases/latest/download/Timberline-Railway.html) and double-click it. The ZIP is for editing. To build it yourself, follow [Build and play](README.md#build-and-play). |
 | `node` or `npm` isn't recognized. | Install [Node.js 24](https://nodejs.org/en/download), reopen your editor and terminal, then run `node --version` and `npm --version`. |
 | Windows says it cannot run `npm.ps1`. | Open a **Command Prompt** terminal in the project folder or use `npm.cmd ci` and `npm.cmd run build` in PowerShell. |
 | npm can't find `package.json` or the lockfile. | Run `dir` on Windows or `ls` on Mac or Linux. Look for both `package.json` and `package-lock.json`. Open the folder containing both. |

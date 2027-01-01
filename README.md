@@ -11,7 +11,7 @@ Ride a toy steam train around a 3D island. Choose a track at Grand Central, take
 | What do you want to do? | Start with this |
 | --- | --- |
 | Play right now | [Open the game](https://timberline-railway.x-games.workers.dev/) in a browser with WebGL 2. No installation needed. |
-| Play offline | [Download Timberline-Railway.html](https://github.com/justaddtokens/timberline-railway/releases/download/v1.0.0/Timberline-Railway.html) (34 MB). Double-click the downloaded file to play. No coding tools needed. |
+| Play offline | [Download Timberline-Railway.html](https://github.com/justaddtokens/timberline-railway/releases/latest/download/Timberline-Railway.html) (34 MB). Double-click the downloaded file to play. No coding tools needed. |
 | Start from the article on X | [Give the link to a coding assistant](#start-with-an-ai-assistant). |
 | Understand the game before changing it | [Read the questions and answers](QUESTIONS.md) or [ask an assistant to give you a tour](#start-with-an-ai-assistant). |
 | Make your own version | **Recommended** — [fork the project](#fork-the-project) to save your changes on GitHub and stay connected to the original. |
@@ -297,7 +297,7 @@ In free flight, tap the yellow switch labels to change a route. You can also set
 
 - Open **Places** to choose one of 31 views, including the whole island. The arrows below the scene step through them. Use **Home** to return to Grand Central.
 - Pick **Ride behind the falls** in Places to route your train behind the waterfall. The camera turns toward the lake during the passage. Royal Castle, Summit Cave and Eagle Point also have ride shortcuts. The cave uses the forward camera automatically to keep the ceiling out of view.
-- Drag to look around. Fly with **W A S D** or the touch stick. Hold **Shift** for extra speed. Scroll or pinch to move in the direction you're looking.
+- Drag to look around. Hold **W** or push the touch stick forward to fly where you look. Aim up to climb or down to descend. **S** reverses and **A** and **D** move sideways. Hold **Shift** for extra speed. Scroll or pinch to move in the direction you're looking.
 - Tap or hold the **↑** and **↓** buttons at the bottom right to change height. **E** or **Page Up** takes you up. **Q** or **Page Down** takes you down. Press **6** to return to the opening harbor view.
 - **Ride train** and **R** board or leave the train. The bottom arrows cycle among three engine styles. Select the train name for cab or chase view.
 - **1–9** select destinations. **0** shows the island. **H** hides and restores the interface. **?** shows help.

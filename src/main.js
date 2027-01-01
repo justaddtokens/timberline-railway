@@ -387,7 +387,8 @@ function update(){
  else if(free){
    let speed=(pressed('ShiftLeft')||pressed('ShiftRight')?2.65:1)*clamp(19+camera.position.y*.42,21,112)
    let dir=V(-sin(yaw)*cos(pitch),sin(pitch),-cos(yaw)*cos(pitch))
-   let dest=V(cos(yaw)*side-sin(yaw)*fwd,up,-sin(yaw)*side-cos(yaw)*fwd)
+   // Fly along the same sightline as wheel and pinch. Keep lift vertical.
+   let dest=V(cos(yaw)*side,up,-sin(yaw)*side).addScaledVector(dir,fwd)
    if(dest.lengthSq()>1)dest.normalize()
    velocity.lerp(dest.multiplyScalar(speed),1-Math.exp(-9*dt))
    camera.position.addScaledVector(velocity,dt)
